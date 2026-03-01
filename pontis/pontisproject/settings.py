@@ -52,9 +52,6 @@ MIDDLEWARE = [
 
 ROOT_URLCONF = 'pontisproject.urls'
 
-LOGIN_REDIRECT_URL = "/" # where user goes after login
-LOGOUT_REDIRECT_URL = "/login/" # where user goes after logout
-
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
