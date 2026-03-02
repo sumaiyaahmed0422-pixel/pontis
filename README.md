@@ -43,3 +43,24 @@ Use these steps to clone from SourceTree, our client for using the repository co
 4. Open the directory you just created to see your repository’s files.
 
 Now that you're more familiar with your Bitbucket repository, go ahead and add a new file locally. You can [push your change back to Bitbucket with SourceTree](https://confluence.atlassian.com/x/iqyBMg), or you can [add, commit,](https://confluence.atlassian.com/x/8QhODQ) and [push from the command line](https://confluence.atlassian.com/x/NQ0zDQ).
+
+
+
+(We will update later this is just for now)
+If you want to run the code you have to run it through terminal either your native or the code editor or git kraken terminal, make sure your roughly in the same file system as this:
+
+pontis/
+├── manage.py                          # Django's command-line utility
+├── db.sqlite3                         # Local database (should be ignored in Git)
+├── pontisproject/                     # Project configuration directory
+│   ├── settings.py
+│   ├── urls.py
+│   └── wsgi.py
+├── myapp/                             # Main application logic
+│   ├── migrations/
+│   ├── models.py
+│   ├── views.py
+│   └── templates/
+└── userauthentication_webinterface/   # Custom authentication & UI module
+
+Use the command: python manage.py runserver 
