@@ -2,6 +2,7 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -13,32 +14,48 @@
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css"  rel="stylesheet" />
     <link rel="icon" type="image/png" src="{% static 'pontis/images/icon.png' %}">
   </head>
+
   <body>
+
     <header>
       <img src="{% static 'pontis/images/cover.png' %}" 
            alt="Cover Image" 
            style="width:100%; height:auto; max-height:400px; object-fit:cover;">
     </header>
+
+
+    {% if request.path != '/login/' and request.path != '/signup/' %}
     <nav class="navbar navbar-expand navbar-light bg-light">
       <a class="navbar-brand" href="/">PONTIS</a>
-      <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+      
+      <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      
       <div class="collapse navbar-collapse" id="navbarNav">
-      <ul class="navbar-nav">
-        <li class="nav-item">
-          <a class="nav-link" href="/">HOME</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" href="/lessons/">LESSONS</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" href="/game/">GAME</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" href="/progress/">PROGRESS</a>
-        </li>
-      </ul>
+        <ul class="navbar-nav">
+          <li class="nav-item">
+            <a class="nav-link" href="/">HOME</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/lessons/">LESSONS</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/game/">GAME</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/progress/">PROGRESS</a>
+          </li>
+          <li class="nav-item">
+            <form method="post" action="{% url 'logout' %}" style="display:inline;">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-link nav-link" style="padding:0; border:none;">Logout</button>
+            </form>
+          </li>
+        </ul>
       </div>
     </nav>
+    {% endif %}
     <div class="container">{% block content %} {% endblock %}</div>
     <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js"></script>
     <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.bundle.min.js" ></script>

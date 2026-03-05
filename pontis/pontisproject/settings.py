@@ -37,7 +37,13 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+<<<<<<< HEAD
     'userauthentication_webinterface',    
+=======
+
+    'myapp',
+    'userauth',
+>>>>>>> 93b3336 (Integrated userauth to navigation)
 ]
 
 MIDDLEWARE = [
@@ -117,6 +123,6 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 
-LOGIN_URL = '/login/'
-LOGIN_REDIRECT_URL = '/'
+LOGIN_URL = "/login/"
+LOGIN_REDIRECT_URL = "/"
 LOGOUT_REDIRECT_URL = '/login/'
