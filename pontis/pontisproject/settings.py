@@ -37,13 +37,9 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-<<<<<<< HEAD
-    'userauthentication_webinterface',    
-=======
 
     'myapp',
     'userauth',
->>>>>>> 93b3336 (Integrated userauth to navigation)
 ]
 
 MIDDLEWARE = [
