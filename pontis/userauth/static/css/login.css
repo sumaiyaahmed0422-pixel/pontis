@@ -1,0 +1,23 @@
+/* login.css */
+
+/* Smooth shadow for the card */
+.card {
+    border-radius: 12px;
+    background-color: #ffffff;
+}
+
+/* Inputs full width and slightly larger font */
+.card input {
+    width: 100%;
+    padding: 10px;
+    font-size: 1rem;
+    margin-bottom: 10px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
+
+/* Button hover effect */
+.btn-primary:hover {
+    background-color: #0056b3;
+    border-color: #0056b3;
+}

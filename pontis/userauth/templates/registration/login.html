@@ -1,25 +1,54 @@
+{#               Login Page Template               #}
+{# ----------------------------------------------- #}
+{# Allows users to log into their account          #}
+{#    using the authentication form.               #}
+{# Displays:                                       #} 
+{#  - a login form,                                #}
+{#  - error messages for failed login attempts,    #}
+{#  - and a link to the signup page for new users. #}
+
 {% extends "base.html" %}
 
-
-
+{% load static %}
 
 {% block content %}
-<h2>Login</h2>
-<form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit" class="btn btn-primary">Login</button>
-</form>
-<p>Don't have an account? <a href="{% url 'signup' %}">Sign up here</a></p>
 
+<link rel="stylesheet" href="{% static 'css/login.css' %}">
 
+{# Main container centers the login card on the page #}
+<div class="d-flex justify-content-center align-items-center" style="min-height: 70vh;">
 
+    {# Login card with padding and shadow #}
+    <div class="card p-4 shadow" style="width: 100%; max-width: 400px;">
+        
+        {# Page heading #}
+        <h2 class="text-center mb-4">Login</h2>
 
-{% if form.errors %}
-<p style="color:red;">Invalid username or password</p>
-{% endif %}
+        {# Login form #}
+        <form method="post">
+            {% csrf_token %}
+            
+            {# Username and password fields styled with Bootstrap #}
+            {{ form.as_p }}
+            
+            {# Submit button #}
+            <button type="submit" class="btn btn-primary w-100 mt-3">Login</button>
+        </form>
 
+        {# Signup link below the form #}
+        <p class="text-center mt-3">
+            Don't have an account? <a href="{% url 'signup' %}">Sign up here</a>
+        </p>
 
+        {# Error message for invalid login #}
+        {% if form.errors %}
+        <div class="alert alert-danger text-center mt-2">
+            Invalid username or password
+        </div>
+        {% endif %}
 
+    </div>
+
+</div>
 
 {% endblock %}
