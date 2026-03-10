@@ -8,11 +8,13 @@ def lessons(request):
     return render(request, "lessons.html")
 
 def game_page(request):
+def game_page(request):
     return render(request, "game.html")
 
 from django.shortcuts import render
 
 def progress(request):
+<<<<<<< HEAD
 
     total_lp = 600
     next_stage_lp = 5000
@@ -29,10 +31,12 @@ def progress(request):
     }
     
     return render(request, "progress.html", context)
-
+=======
+    return render(request, "progress.html")
 
 def practice_question(request):
     return render(request, "practice.html")
 
 def start_game(request):
     return render(request, "play_game.html")
+>>>>>>> feature/game-page
