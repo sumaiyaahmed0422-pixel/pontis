@@ -4,5 +4,45 @@
 
 {% block content %}
 <h1>Lessons</h1>
-<p>Content for lessons will go here.</p>
+<link rel="stylesheet" href="{% static 'css/login.css' %}">
+
+<div class="app-container">
+ 
+  <!-- A. Progress Bar -->
+  <div class="progress-bar-container">
+    <div class="progress-fill"></div>
+  </div>
+
+  <!-- B. Display Card -->
+  <div class="card-scene">
+    <div class="card">
+      <!-- Front of card -->
+      <div class="card-face card-front">
+        <h1 class="main-text">Hola</h1>
+       
+        <!-- C. Display Answer -->
+        <div class="answer-box">OH-lah</div>
+        <div class="translation-text">Hello</div>
+      </div>
+     
+      <!-- Back of card (visible on hover) -->
+      <div class="card-face card-back">
+        <h1 class="main-text">Hello</h1>
+        <div class="translation-text">Greeting used in Spanish</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls-container">
+    <!-- E. Navigation Previous -->
+    <button class="btn-prev">&larr; PREV</button>
+
+    <!-- D. Progress Questions -->
+    
+
+    <!-- F. Navigation Next -->
+    <button class="btn-next">NEXT &rarr;</button>
+  </div>
+
+</div>
 {% endblock %}
