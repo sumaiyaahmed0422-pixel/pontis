@@ -3,35 +3,40 @@
 {% block title %}LESSONS{% endblock %}
 
 {% block content %}
-<h1>Lessons</h1>
+
 <link rel="stylesheet" href="{% static 'css/lessons.css' %}">
 
-<div class="app-container">
- 
-  <!-- A. Progress Bar -->
-  <div class="progress-bar-container">
-    <div class="progress-fill"></div>
-  </div>
+<!-- instead of applying style globally, using a wrapper for the page style-->
+<div class="page-wrapper"> 
+
+  <h1>Lessons</h1>
+  <div class="app-container">
+  
+    <!-- A. Progress Bar -->
+    <div class="progress-bar-container">
+      <div class="progress-fill"></div>
+    </div>
 
 
-  <!-- B. Display Card -->
-  <div class="card-scene">
-    <div class="card">
-      <!-- Front of card -->
-      <div class="card-face card-front">
-        <h1 class="main-text">Hola</h1>
-       
-        <!-- C. Display Answer -->
-        <div class="answer-box">OH-lah</div>
-        <div class="translation-text">Hello</div>
-      </div>
-     
-      <!-- Back of card (visible on hover) -->
-      <div class="card-face card-back">
-        <h1 class="main-text">Hello</h1>
-        <div class="translation-text">Greeting used in Spanish</div>
+    <!-- B. Display Card -->
+    <div class="card-scene">
+      <div class="card">
+        <!-- Front of card -->
+        <div class="card-face card-front">
+          <h1 class="main-text">Hola</h1>
+        
+          <!-- C. Display Answer -->
+          <div class="answer-box">OH-lah</div>
+        </div>
+      
+        <!-- Back of card (visible on hover) -->
+        <div class="card-face card-back">
+          <h1 class="main-text">Hello</h1>
+          <div class="translation-text">Greeting used in Spanish</div>
+        </div>
       </div>
     </div>
+
   </div>
 
   <div class="controls-container">
@@ -46,4 +51,14 @@
   </div>
 
 </div>
+
+<!-- JS for the flashcard to flip only when clicked, using "flipped" class -->
+<script>
+  const card = document.querySelector('.card');
+
+  card.addEventListener('click', () => {
+    card.classList.toggle('flipped');
+  });
+</script>
+
 {% endblock %}
