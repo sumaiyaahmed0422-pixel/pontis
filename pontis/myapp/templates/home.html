@@ -1,5 +1,531 @@
-{% extends "base.html" %} {% block title%} Home Page {% endblock %} {% block content %}
-<h1>Home</h1>
-<p> This is the homepage! </p>
-    
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+
+<style>
+/* =========================================================
+   HOME PAGE STYLES
+   =========================================================
+   This stylesheet is included directly inside home.html so
+   that the homepage can fully control its own layout and
+   appearance without requiring changes to base.html.
+
+   IMPORTANT CONTEXT:
+   The shared base.html file has structural issues in the
+   markup, especially around the first navbar at the top of
+   the page. Because the team does not want base.html edited,
+   this file uses CSS overrides to correct the layout from
+   inside the homepage template only.
+
+   In other words, some of the selectors below may look more
+   specific or forceful than normal. That is intentional.
+   Many of these rules are not just visual styling rules;
+   they are layout repair rules that keep the homepage
+   rendering correctly despite inherited problems from the
+   shared template.
+
+   Several declarations use !important because Bootstrap and
+   base.html both apply competing styles. These overrides are
+   necessary to ensure the homepage remains stable and
+   predictable.
+   ========================================================= */
+
+
+/* =========================================================
+   SECTION 1: REPAIR THE BROKEN TOP-LEVEL LAYOUT FROM base.html
+   =========================================================
+   base.html contains an initial navbar that wraps more of the
+   page than it should. Instead of behaving like a normal
+   navigation bar, it effectively becomes an outer wrapper
+   around later elements such as:
+     - the cover image header
+     - the main navigation bar
+     - the content container
+
+   Since we are not allowed to edit base.html, we fix that
+   behavior here by forcing the broken wrapper to behave like
+   a plain block-level container. This prevents the homepage
+   from rendering horizontally or collapsing into an awkward
+   side-by-side layout.
+   ========================================================= */
+
+/* Convert the broken first navbar into a simple block wrapper */
+body > nav.navbar.navbar-expand-lg.navbar-light.bg-light{
+    display:block !important;
+    width:100% !important;
+    padding:0 !important;
+    margin:0 !important;
+    background:transparent !important;
+    border:none !important;
+    min-height:0 !important;
+}
+
+/* Hide the unused "My Django App" label and hamburger button.
+   These belong to the broken top navbar and are not part of
+   the actual Pontis homepage navigation experience. */
+body > nav.navbar.navbar-expand-lg.navbar-light.bg-light > .navbar-brand,
+body > nav.navbar.navbar-expand-lg.navbar-light.bg-light > .navbar-toggler{
+    display:none !important;
+}
+
+/* Force the major inherited page sections to stack vertically.
+   Without this repair, the header, navigation, and content can
+   end up sitting beside each other instead of one underneath
+   the next.
+
+   These rules make each child behave as a normal block:
+   - full width
+   - no float behavior
+   - no inherited flex behavior
+   - no offset margins
+*/
+body > nav.navbar.navbar-expand-lg.navbar-light.bg-light > header,
+body > nav.navbar.navbar-expand-lg.navbar-light.bg-light > nav,
+body > nav.navbar.navbar-expand-lg.navbar-light.bg-light > .container{
+    display:block !important;
+    width:100% !important;
+    max-width:100% !important;
+    float:none !important;
+    clear:both !important;
+    flex:none !important;
+    position:static !important;
+    margin-left:0 !important;
+    margin-right:0 !important;
+}
+
+
+/* =========================================================
+   SECTION 2: TOP BANNER / COVER IMAGE
+   =========================================================
+   The shared base.html includes a large cover image. On the
+   homepage, that image is being used more like a decorative
+   banner rather than a tall hero image.
+
+   These rules compress it into a short strip across the top
+   of the page so it acts like a branded banner and does not
+   take over too much vertical space.
+   ========================================================= */
+
+/* Make sure the header itself behaves as a clean full-width block */
+header{
+    display:block !important;
+    width:100% !important;
+    margin:0 !important;
+    padding:0 !important;
+}
+
+/* Restrict the cover image to a short banner height.
+   object-fit: cover ensures the image still fills the width
+   without distortion, even if some of the image edges are
+   cropped. */
+header img{
+    width:100% !important;
+    height:80px !important;
+    max-height:80px !important;
+    object-fit:cover !important;
+    display:block !important;
+    margin:0 !important;
+}
+
+
+/* =========================================================
+   SECTION 3: MAIN SITE NAVBAR
+   =========================================================
+   This is the visible Pontis navigation bar that contains:
+     - PONTIS
+     - HOME
+     - LESSONS
+     - GAME
+     - PROGRESS
+     - Logout
+
+   The goals here are:
+     1. Keep the brand and links on one line
+     2. Prevent wrapping
+     3. Make the navbar look clean and stable
+     4. Hide placeholder or duplicate links inherited from
+        the shared base template
+   ========================================================= */
+
+/* Style the main visible navbar and keep it horizontally aligned */
+nav.navbar.navbar-expand.navbar-light.bg-light{
+    display:flex !important;
+    align-items:center !important;
+    flex-wrap:nowrap !important;
+    width:100% !important;
+    padding:12px 16px !important;
+    margin:0 !important;
+    border-bottom:1px solid #e5e5e5 !important;
+    background-color:#f8f9fa !important;
+}
+
+/* Style the "PONTIS" brand text.
+   white-space: nowrap prevents the brand from dropping to
+   its own line when the navbar is under layout pressure. */
+nav.navbar.navbar-expand.navbar-light.bg-light .navbar-brand{
+    display:inline-block !important;
+    white-space:nowrap !important;
+    font-size:18px;
+    font-weight:600;
+    color:#222 !important;
+    margin-right:24px !important;
+    padding:0 !important;
+}
+
+/* Prevent Bootstrap's collapse region from stretching too much.
+   We only need the navbar content to occupy its natural width. */
+nav.navbar.navbar-expand.navbar-light.bg-light .navbar-collapse{
+    display:block !important;
+    flex-grow:0 !important;
+}
+
+/* Force the list of nav items into a single horizontal row.
+   This is one of the key fixes that keeps PONTIS and the menu
+   items aligned correctly on the same line. */
+nav.navbar.navbar-expand.navbar-light.bg-light .navbar-nav{
+    display:flex !important;
+    flex-direction:row !important;
+    align-items:center !important;
+    flex-wrap:nowrap !important;
+    margin:0 !important;
+    padding:0 !important;
+}
+
+/* Prevent each individual nav item from wrapping or floating.
+   This helps keep spacing consistent and stops the menu from
+   breaking into multiple rows. */
+nav.navbar.navbar-expand.navbar-light.bg-light .navbar-nav .nav-item{
+    display:inline-block !important;
+    float:none !important;
+    white-space:nowrap !important;
+}
+
+/* Shared text styling for all visible nav links */
+nav.navbar.navbar-expand.navbar-light.bg-light .nav-link{
+    color:#6f6f6f !important;
+    font-size:16px;
+    padding:8px 14px !important;
+    white-space:nowrap !important;
+}
+
+/* Hide the duplicate "active" item that comes from base.html.
+   The shared template includes extra navigation pieces that
+   would otherwise make the navbar look cluttered or repeated. */
+nav.navbar.navbar-expand.navbar-light.bg-light .nav-item.active{
+    display:none !important;
+}
+
+/* Hide any placeholder links that still use href="#".
+   These are not meant to be part of the final homepage nav. */
+nav.navbar.navbar-expand.navbar-light.bg-light a.nav-link[href="#"]{
+    display:none !important;
+}
+
+/* Align the logout form with the other navbar links.
+   Because Logout is rendered as a form button rather than a
+   standard anchor, it needs extra styling to visually match
+   the rest of the navigation items. */
+nav.navbar.navbar-expand.navbar-light.bg-light form{
+    margin:0 !important;
+    display:inline-block !important;
+    vertical-align:middle !important;
+}
+
+nav.navbar.navbar-expand.navbar-light.bg-light form .btn.btn-link.nav-link{
+    color:#6f6f6f !important;
+    text-decoration:none !important;
+    box-shadow:none !important;
+    padding:8px 14px !important;
+    white-space:nowrap !important;
+}
+
+
+/* =========================================================
+   SECTION 4: PAGE BACKGROUND AND MAIN CONTENT CONTAINER
+   =========================================================
+   These rules control the overall page canvas and the main
+   content width for the homepage.
+
+   The goal is to:
+     - keep the page centered
+     - prevent content from becoming too wide
+     - add breathing room around the homepage sections
+   ========================================================= */
+
+/* Light green page background to match the grass in the pontis logo design */
+body{
+    background:#7DA950;
+}
+
+/* Override the inherited Bootstrap container behavior.
+   The homepage content should sit below the navbar and be
+   centered with a readable maximum width. */
+.container{
+    display:block !important;
+    width:100% !important;
+    max-width:1200px !important;
+    margin:32px auto 0 auto !important;
+    padding-left:20px !important;
+    padding-right:20px !important;
+    float:none !important;
+    clear:both !important;
+}
+
+/* Top-level wrapper for homepage-specific content */
+.home-wrapper{
+    width:100%;
+    text-align:center;
+}
+
+
+/* =========================================================
+   SECTION 5: LANGUAGE DROPDOWN
+   =========================================================
+   This section styles the language selection dropdown that
+   appears near the top-left area of the homepage content.
+
+   It is intentionally left-aligned to contrast with the
+   centered hero section that follows beneath it.
+   ========================================================= */
+
+/* Position the language dropdown area and add space below it */
+.language-box{
+    text-align:left;
+    margin-bottom:20px;
+}
+
+/* Keep the dropdown sized only to its contents */
+.language-box .dropdown{
+    display:inline-block;
+}
+
+/* Style the dropdown button with Pontis colors */
+.language-box .dropdown-toggle{
+    background:#7ea8f8 !important;
+    color:#f2d80c !important;
+    border:none !important;
+    border-radius:8px !important;
+    padding:10px 18px !important;
+    font-size:18px;
+    font-weight:600;
+}
+
+/* Make the dropdown menu easier to read and click */
+.language-box .dropdown-menu{
+    min-width:160px;
+    font-size:18px;
+}
+
+
+/* =========================================================
+   SECTION 6: HERO SECTION
+   =========================================================
+   The hero section is the main visual introduction to the
+   homepage. It contains:
+     - the Pontis logo
+     - the main headline
+     - the short supporting description
+
+   This section is centered to make it the visual focus of
+   the page once the user arrives.
+   ========================================================= */
+
+/* Center all hero content */
+.hero{
+    text-align:center;
+}
+
+/* Size the logo appropriately for the top section */
+.hero-logo img{
+    width:150px;
+    height:auto;
+    margin-bottom:20px;
+}
+
+/* Primary homepage headline */
+.hero h1{
+    font-size:60px;
+    font-weight:800;
+    color:white;
+    margin-bottom:10px;
+}
+
+/* Supporting hero text under the main heading */
+.hero p{
+    font-size:24px;
+    color:white;
+    margin-bottom:50px;
+}
+
+
+/* =========================================================
+   SECTION 7: INFORMATION / ABOUT SECTION
+   =========================================================
+   This section explains the purpose of Pontis and gives a
+   quick overview of how the learning and avatar progression
+   system works.
+
+   The width is intentionally constrained so the text remains
+   readable and does not stretch too far across large screens.
+   ========================================================= */
+
+/* Limit text width and center the block */
+.info-section{
+    max-width:900px;
+    margin:auto;
+}
+
+/* Section heading styling */
+.info-section h2{
+    font-size:42px;
+    font-weight:800;
+    color:white;
+    margin-bottom:18px;
+}
+
+/* Shared paragraph styling for readability */
+.info-section p{
+    font-size:20px;
+    line-height:1.6;
+    color:white;
+    margin-bottom:18px;
+}
+
+/* Emphasized text styling */
+.info-section strong{
+    font-weight:800;
+}
+
+
+/* =========================================================
+   SECTION 8: RESPONSIVE / MOBILE ADJUSTMENTS
+   =========================================================
+   These rules improve the homepage layout on smaller screens.
+
+   Main adjustments:
+     - reduce side padding
+     - allow navbar horizontal scrolling if needed
+     - shrink headline and paragraph text
+     - reduce logo size
+
+   This prevents the homepage from feeling oversized or
+   cramped on phones and smaller tablets.
+   ========================================================= */
+@media (max-width:768px){
+    .container{
+        padding-left:15px !important;
+        padding-right:15px !important;
+    }
+
+    nav.navbar.navbar-expand.navbar-light.bg-light{
+        overflow-x:auto !important;
+    }
+
+    .hero h1{
+        font-size:38px;
+    }
+
+    .hero p{
+        font-size:20px;
+    }
+
+    .info-section h2{
+        font-size:32px;
+    }
+
+    .info-section p{
+        font-size:18px;
+    }
+
+    .hero-logo img{
+        width:120px;
+    }
+}
+</style>
+
+<div class="home-wrapper">
+
+    <!--
+        LANGUAGE SELECTION AREA
+        -----------------------------------------------------
+        This dropdown is intended to give users a quick entry
+        point into a language pathway. At the moment, the links
+        point to individual lesson routes. If those routes are
+        still under development, they can temporarily be routed
+        elsewhere without affecting the homepage layout.
+    -->
+    <div class="language-box">
+        <div class="dropdown">
+            <button class="btn dropdown-toggle"
+                    type="button"
+                    data-toggle="dropdown"
+                    aria-haspopup="true"
+                    aria-expanded="false">
+                Select Language
+            </button>
+
+            <div class="dropdown-menu">
+                <a class="dropdown-item" href="/lessons/">Spanish</a>
+                <a class="dropdown-item" href="/lessons/">Portuguese</a>
+                <a class="dropdown-item" href="/lessons/">Bengali</a>
+            </div>
+        </div>
+    </div>
+
+    <!--
+        HERO SECTION
+        -----------------------------------------------------
+        This is the main introduction users see when they land
+        on the homepage. It combines branding, the core message,
+        and a short explanation of the platform's purpose.
+    -->
+    <div class="hero">
+        <div class="hero-logo">
+            <img src="{% static 'pontis/images/pontis_logo.png' %}" alt="Pontis Logo">
+        </div>
+
+        <h1>Learn Languages the Fun Way</h1>
+
+        <p>
+            A gamified platform where your avatar evolves as your language skills grow.
+        </p>
+    </div>
+
+    <!--
+        INFORMATION SECTION
+        -----------------------------------------------------
+        This section gives users a clearer explanation of what
+        Pontis is and how the progression system works. The copy
+        here introduces the learning journey and the avatar
+        evolution mechanic in a simple, user-friendly way.
+    -->
+    <div class="info-section">
+        <h2>What is Pontis?</h2>
+
+        <p><strong>Pontis is a gamified language learning platform.</strong></p>
+
+        <p>
+            When users begin their journey, they start with a simple egg avatar that represents
+            the beginning of their learning process. As they answer questions correctly and earn
+            Language Points (LP), their avatar evolves through several stages —
+            <strong>egg → caterpillar → cocoon → butterfly.</strong>
+        </p>
+
+        <p>
+            Each stage represents growth, progress, and the development of new language skills.
+            By combining education with game mechanics, Pontis motivates learners to stay
+            consistent and enjoy the learning process.
+        </p>
+
+        <p>
+            Language learning becomes a journey where progress is visible and every
+            achievement brings users closer to mastering a new language.
+        </p>
+    </div>
+
+</div>
+
 {% endblock %}
