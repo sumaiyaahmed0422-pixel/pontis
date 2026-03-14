@@ -1,0 +1,86 @@
+{#                    Signup Page Template                     #}
+{# ----------------------------------------------------------- #}
+{# Allows new users to create an account for the application.  #}
+{# Displays:                                                   #}
+{#  - a registration form and                                  #}
+{#  - a link for existing users to navigate to the login page. #}
+
+{% extends 'base.html' %}
+
+{% load static %}
+
+{# Sets the title that appears in the browser tab #}
+{% block title %}Signup{% endblock %}
+
+
+{% block content %}
+
+<link rel="stylesheet" href="{% static 'css/signup.css' %}">
+
+{# Main container centers the signup card on the page #}
+<div class="d-flex justify-content-center align-items-center" style="min-height: 70vh;">
+
+    {# Signup card with padding and shadow #}
+    <div class="card p-4 shadow" style="width: 100%; max-width: 400px;">
+        
+        {# Page heading #}
+        <h2 class="text-center mb-4">Sign Up</h2>
+
+        {# Registration form #}
+        <form method="post">
+            {% csrf_token %}
+            
+            {# Username Field #}
+            <div class="mb-3">
+                <label class="form-label">{{ form.username.label }}</label>
+                {{ form.username }}
+
+                {% if form.username.errors %}
+                <div class="alert alert-danger mt-2 p-2">
+                    {{ form.username.errors }}
+                </div>
+                {% endif %}
+            </div>
+
+            {# Password Field #}
+            <div class="mb-3">
+                <label class="form-label">{{ form.password1.label }}</label>
+                {{ form.password1 }}
+
+                {% if form.password1.errors %}
+                <div class="alert alert-danger mt-2 p-2">
+                    {{ form.password1.errors }}
+                </div>
+                {% endif %}
+
+                <small class="text-muted">
+                    {{ form.password1.help_text }}
+                </small>
+            </div>
+
+            {# Confirm Password Field #}
+            <div class="mb-3">
+                <label class="form-label">{{ form.password2.label }}</label>
+                {{ form.password2 }}
+
+                {% if form.password2.errors %}
+                <div class="alert alert-danger mt-2 p-2">
+                    {{ form.password2.errors }}
+                </div>
+                {% endif %}
+            </div>
+            
+            {# Submit button #}
+            <button type="submit" class="btn btn-primary w-100 mt-3">Sign Up</button>
+        </form>
+
+        {# Link for users who already have an account #}
+        <p class="text-center mt-3">
+            Already have an account? <a href="{% url 'login' %}">Login here</a>
+        </p>
+
+    </div>
+
+</div>
+
+{% endblock %}

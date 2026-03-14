@@ -1,0 +1,184 @@
+{% extends "game.html" %}
+
+{% block content %}
+<h2 class="practice-title">Practice Question</h2>
+
+<div class="question-card">
+
+    <p class="question-text">What is <b>"yellow"</b> in Spanish?</p>
+
+    <div class="answers">
+
+        <button class="answer-btn" data-correct="true">Amarillo</button>
+        <button class="answer-btn">Naranja</button>
+        <button class="answer-btn">Perro</button>
+        <button class="answer-btn">Rosa</button>
+
+    </div>
+
+   <button id="submitBtn" class="submit-btn">Submit</button>
+
+</div>
+
+<a href="/game/" class="back-link">Back to Game Menu</a>
+
+
+<!-- CSS STYLING -->
+<style>
+
+    .practice-title {
+        text-align: center;
+        margin-top:60px;
+    }
+
+    /* question element */
+
+    .question-card {
+
+        background: white;
+
+        width: 450px;
+        margin: 40px auto;
+
+        padding: 40px;
+
+        border-radius: 15px;
+
+        box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+
+        text-align: center;
+    }
+
+
+    /* question */
+
+    .question-text {
+        font-size: 20px;
+        margin-bottom: 30px;
+    }
+
+
+    /* layout of answer options */
+
+    .answers {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+
+    /* answer buttons */
+
+    .answer-btn {
+
+        padding: 12px;
+
+        border: none;
+
+        border-radius: 8px;
+
+        background: #82adfe;
+        color: black;
+
+        font-size: 16px;
+
+        cursor: pointer;
+
+        transition: background 0.2s;
+    }
+
+    .answer-btn:hover {
+        background: #1d4ed8;
+    }
+    
+    .answer-btn.selected{
+        outline:3px solid #111;
+    }
+
+    .answer-btn.correct{
+        background:#22c55e;
+    }
+
+    .answer-btn.wrong{
+        background:#ef4444;
+    }
+
+    /* submit button */
+
+    .submit-btn {
+
+        margin-top: 25px;
+
+        padding: 12px 30px;
+
+        background: lightgreen;
+        color: black;
+
+        border: none;
+
+        border-radius: 8px;
+
+        font-size: 16px;
+
+        cursor: pointer;
+    }
+
+
+    /* back link */
+
+    .back-link {
+
+        display: block;
+        text-align: center;
+
+        margin-top: 20px;
+        margin-bottom: 60px;
+
+        color: black;
+    }
+
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+    const answers = document.querySelectorAll(".answer-btn");
+    let selectedAnswer = null;
+
+    // adds a click event for each answer button iterated through
+    answers.forEach(button => {
+
+        button.addEventListener("click", function(){
+
+            answers.forEach(btn => btn.classList.remove("selected"));
+
+            this.classList.add("selected");
+            selectedAnswer = this; // saves the chosen answer by user
+
+        });
+
+    });
+
+    // adding click event to the submit button
+    document.getElementById("submitBtn").addEventListener("click", function(){
+
+        // shows red/green depending if answers are correct/incorrect
+        if(!selectedAnswer){
+            alert("Please select an answer first.");
+            return;
+        }
+
+        if(selectedAnswer.dataset.correct === "true"){
+            selectedAnswer.classList.add("correct");
+        } else {
+            selectedAnswer.classList.add("wrong");
+
+            document.querySelector('[data-correct="true"]').classList.add("correct");
+        }
+
+    });
+
+});
+
+</script>
+
+{% endblock %}
