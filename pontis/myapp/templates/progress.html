@@ -1,0 +1,164 @@
+{#                 Progress Page Template                  #}
+{# ------------------------------------------------------- #}
+{# Displays the user's learning progress, including:       #}
+{#  - Current evolution stage                              #}
+{#  - Player statistics (LP, Lumber, Blueprints, Language) #}
+{#  - Progress toward the next evolution stage             #}
+{#  - Full evolution path from Egg → Butterfly             #}
+
+{% extends "base.html" %}
+
+{# Enables use of Django static files like images and CSS #}
+{% load static %}
+
+{# Title that appears in the browser tab #}
+{% block title %}PROGRESS{% endblock %}
+
+{% block content %}
+
+{# Page-specific stylesheet for the progress page #}
+<link rel="stylesheet" href="{% static 'css/progress.css' %}">
+
+{# Main container for the progress dashboard #}
+<div class="progress-container">
+
+    {# Page heading #}
+    <h1 class="page-title">Your Progress</h1>
+
+    {# Displays the user's current evolution stage with icon #}
+    <div class="stats-grid">
+        <div class="stat-card stage-card">
+            <div class="stat-header">
+                <h3>Stage</h3>
+            </div>
+            <img src="{% static 'icons/egg.png' %}" class="stat-icon">
+            <p>Egg</p>
+        </div>
+    </div>
+
+    {# ================================================ #}
+    {#                Statistics Section                #}
+    {#  Shows key player stats retrieved from the view  #}
+    {# ================================================ #}
+    
+    <div class="stats-grid">
+        
+        {# Total Learning Points earned by the player #}
+        <div class="stat-card">
+            
+            <div class="stat-header">
+                <img src="{% static 'icons/lp.png' %}" class="stat-icon">
+                <h3>Total LP</h3>
+            </div>
+
+            <p>{{ total_lp }}</p>
+
+        </div>
+
+        {# Lumber resource used in the game system #}
+        <div class="stat-card">
+            
+            <div class="stat-header">
+                <img src="{% static 'icons/lumber.png' %}" class="stat-icon">
+                <h3>Lumber</h3>
+            
+            </div>
+            
+            <p>{{ lumber }}</p>
+
+        </div>
+
+        {# Blueprint resource used for unlocking languages #}
+        <div class="stat-card">
+            
+            <div class="stat-header">
+                <img src="{% static 'icons/blueprint.png' %}" class="stat-icon">
+                <h3>Blueprints</h3>
+            
+            </div>
+            
+            <p>{{ blueprints }}</p>
+
+        </div>
+
+        {# Currently selected language being learned #}
+        <div class="stat-card">
+            
+            <div class="stat-header">
+                <img src="{% static 'icons/language.png' %}" class="stat-icon">
+                <h3>Language</h3>
+            </div>
+            
+            <p>{{ active_language }}</p>
+
+        </div>
+
+    </div>
+
+    {# ========================================== #}
+    {#         Evolution Progress Section         #}
+    {#    Shows progress toward the next stage    #}
+    {# ========================================== #}
+    
+    <div class="evolution-progress">
+
+        {# Displays the next evolution target stage #}
+        <h3>Evolution Progress → Caterpillar</h3>
+
+        {# Progress bar filled dynamically using progress_percent variable #}
+        <div class="progress-bar">
+            <div class="progress-fill" style="width: {{ progress_percent }}%;"></div>
+        </div>
+
+        {# Shows numeric progress toward the next stage #}
+        <small>{{ total_lp }} / {{ next_stage_lp }} LP</small>
+
+    </div>
+
+    {# ========================================== #}
+    {#           Evolution Path Section           #}
+    {#    Shows the full progression of stages    #}
+    {# ========================================== #}
+    
+    <div class="evolution-path">
+
+        <h3>Evolution Path</h3>
+
+        {# Horizontal display of all evolution stages #}
+        <div class="stage-path">
+
+            {# Stage 1: Egg (starting stage) #}
+            <div class="stage-node">
+                <img src="{% static 'icons/egg.png' %}">
+                <p>Egg</p>
+                <small>0 LP</small>
+            </div>
+
+            {# Stage 2: Caterpillar #}
+            <div class="stage-node">
+                <img src="{% static 'icons/caterpillar.png' %}">
+                <p>Caterpillar</p>
+                <small>5000 LP</small>
+            </div>
+
+            {# Stage 3: Cocoon #}
+            <div class="stage-node">
+                <img src="{% static 'icons/cocoon.png' %}">
+                <p>Cocoon</p>
+                <small>7500 LP</small>
+            </div>
+
+            {# Final Stage: Butterfly #}
+            <div class="stage-node">
+                <img src="{% static 'icons/butterfly.png' %}">
+                <p>Butterfly</p>
+                <small>10000 LP</small>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
