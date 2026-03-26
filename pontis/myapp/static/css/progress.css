@@ -1,0 +1,126 @@
+/* Full-page gradient background */
+body {
+    background: linear-gradient(to top, #82ADFE, #ffffff);
+    min-height: 100vh; /* ensures gradient covers the entire viewport */
+    margin: 0; /* removes default body margin */
+}
+
+/* =========================================
+   Main Progress Page Container
+   Centers the progress page and limits width
+========================================= */
+.progress-container {
+    max-width: 900px; /* prevents content from stretching too wide */
+    margin: auto; /* horizontally centers container */
+    text-align: center; /* centers text inside container */
+    padding: 40px; /* space inside the container */
+    background-color: rgba(155, 199, 148, 0.868);/* slightly transparent color */
+    /* background-color: rgba(255, 243, 128, 0.768); */ /*another option: yellow*/
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+/* Page title styling */
+.page-title {
+    font-size: 2rem; /* larger title text */
+    margin-top: 20px; /* space above title */
+    margin-bottom: 50px; /* space below title */
+}
+
+/* Current stage card spans two columns */
+.stage-card {
+    grid-column: span 2; /* makes the card take up both columns in the grid */
+    text-align: center; /* center the content */
+}
+
+/* =========================================
+   Current Evolution Stage Display
+========================================= */
+.stage-display {
+    margin-top: 60px; /* spacing above stage section */
+    margin-bottom: 30px; /* spacing below stage section */
+}
+
+.stage-icon {
+    width: 80px; /* size of the main stage icon */
+}
+
+/* =========================================
+   Player Statistics Grid
+   Displays LP, Lumber, Blueprints, Language
+========================================= */
+.stats-grid {
+    display: grid; /* grid layout for stat cards */
+    grid-template-columns: repeat(2, 1fr); /* 2 columns */
+    gap: 20px; /* space between cards */
+    margin-bottom: 40px; /* spacing below stats section */
+}
+
+/* Individual stat card */
+.stat-card {
+    background: #f7f7f7; /* light background */
+    padding: 20px; /* inner spacing */
+    border-radius: 12px; /* rounded card edges */
+}
+
+/* Aligns stat icon and title horizontally */
+.stat-header {
+    display: flex;
+    justify-content: center; /* center content horizontally */
+    align-items: center; /* vertically align icon and text */
+    gap: 10px; /* space between icon and title */
+}
+
+/* Icon used inside stat cards */
+.stat-icon {
+    width: 35px;
+}
+
+/* =========================================
+   Evolution Progress Section
+   Shows progress toward the next stage
+========================================= */
+
+/* Adds space above evolution progress section */
+.evolution-progress {
+    margin-top: 70px;
+}
+
+/* Progress bar background */
+.progress-bar {
+    width: 100%;
+    height: 25px;
+    background: #e0e0e0; /* gray background */
+    border-radius: 20px; /* rounded edges */
+    overflow: hidden; /* keeps fill inside rounded border */
+    margin-top: 30px; /* spacing above the bar */
+}
+
+/* Filled portion of progress bar (dynamic width from Django) */
+.progress-fill {
+    height: 100%;
+    background: #4CAF50; /* green progress indicator */
+}
+
+/* =========================================
+   Evolution Path Section
+   Shows full progression: Egg → Butterfly
+========================================= */
+
+/* Adds space above evolution path section */
+.evolution-path {
+    margin-top: 60px;
+}
+
+/* Container holding evolution stage nodes */
+.stage-path {
+    display: flex;
+    justify-content: space-between; /* evenly distributes stages */
+    margin-top: 20px;
+    margin-bottom: 40px;
+}
+
+/* Stage icons in evolution path */
+.stage-node img {
+    width: 50px;
+}
