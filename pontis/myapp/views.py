@@ -9,6 +9,12 @@ from .models import UserProfile, UserLanguageProgress
 
 ALL_LANGUAGES = ["Spanish", "Portuguese", "Bengali"]
 
+STAGES = [
+    {"name": "Egg", "lp_required": 0, "icon": "icons/egg.png"},
+    {"name": "Caterpillar", "lp_required": 5000, "icon": "icons/caterpillar.png"},
+    {"name": "Cocoon", "lp_required": 7500, "icon": "icons/cocoon.png"},
+    {"name": "Butterfly", "lp_required": 10000, "icon": "icons/butterfly.png"},
+]
 
 @login_required
 def home(request):
@@ -28,35 +34,36 @@ def home(request):
             streak_count = 1
         daily_bonus_amount = 7 if streak_count % 7 == 0 else 1
 
-    # --------------------------
-    # Build language dictionary
-    # --------------------------
-    langs = UserLanguageProgress.objects.filter(user=request.user)
-    languages_status = {}
+    return render(request, "home.html", {
+        "profile": profile,
+        "new_user_popup": new_user_popup,
+        "daily_bonus_available": daily_bonus_available,
+        "daily_bonus_amount": daily_bonus_amount,
+    })
 
-    for lang_name in ALL_LANGUAGES:
-        lang_progress = langs.filter(language=lang_name).first()
-        if lang_progress:
-            languages_status[lang_name] = {
-                "selected": lang_progress.active,
+
+@login_required
+def select_language(request):
+    profile, _ = UserProfile.objects.get_or_create(user=request.user)
+    langs = UserLanguageProgress.objects.filter(user=request.user)
+
+    languages_status = {}
+    for lang in ALL_LANGUAGES:
+        progress = langs.filter(language=lang).first()
+        if progress:
+            languages_status[lang] = {
+                "selected": progress.active,
                 "unlocked": True
             }
         else:
-            languages_status[lang_name] = {
+            languages_status[lang] = {
                 "selected": False,
                 "unlocked": False
             }
 
-    active_lang = langs.filter(active=True).first()
-    active_language = active_lang.language if active_lang else None
-
-    return render(request, "home.html", {
+    return render(request, "select_language.html", {
         "profile": profile,
         "languages": languages_status,
-        "new_user_popup": new_user_popup,
-        "daily_bonus_available": daily_bonus_available,
-        "daily_bonus_amount": daily_bonus_amount,
-        "active_language": active_language
     })
 
 
@@ -163,12 +170,38 @@ def set_language(request):
         lang_progress.active = True
         lang_progress.save()
 
+    # --------------------------
+    # Determine stage and progress
+    # --------------------------
+    total_lp = lang_progress.lp
+    current_stage = STAGES[0]
+    next_stage = None
+    for i, stage in enumerate(STAGES):
+        if total_lp >= stage["lp_required"]:
+            current_stage = stage
+            if i + 1 < len(STAGES):
+                next_stage = STAGES[i + 1]
+
+    if not next_stage:
+        next_stage_lp = current_stage["lp_required"]
+        progress_percent = 100
+    else:
+        next_stage_lp = next_stage["lp_required"]
+        prev_lp = current_stage["lp_required"]
+        progress_percent = (total_lp - prev_lp) / (next_stage_lp - prev_lp) * 100
+
+    
     return JsonResponse({
         "success": True,
         "message": f"{lang_name} selected",
         "new_user_bonus": first_language_ever,
         "language": lang_name,
         "lp": lang_progress.lp,
+        "stage_name": current_stage["name"],
+        "stage_icon": current_stage["icon"],
+        "next_stage_name": next_stage["name"] if next_stage else "MAX",
+        "next_stage_lp": next_stage_lp,
+        "progress_percent": progress_percent,
         "blueprints": profile.blueprints
     })
 
@@ -203,7 +236,7 @@ def add_lp(request):
 def lessons(request):
     active_lang = UserLanguageProgress.objects.filter(user=request.user, active=True).first()
     if not active_lang:
-        return redirect("home")
+        return redirect("select_language")
     return render(request, "lessons.html")
 
 
@@ -211,7 +244,7 @@ def lessons(request):
 def game_page(request):
     active_lang = UserLanguageProgress.objects.filter(user=request.user, active=True).first()
     if not active_lang:
-        return redirect("home")
+        return redirect("select_language")
     return render(request, "game.html")
 
 
@@ -219,45 +252,78 @@ def game_page(request):
 def progress(request):
     profile, _ = UserProfile.objects.get_or_create(user=request.user)
     active_lang = UserLanguageProgress.objects.filter(user=request.user, active=True).first()
+    langs = UserLanguageProgress.objects.filter(user=request.user)
+
     total_lp = active_lang.lp if active_lang else 0
-
-    next_stage_lp = 5000
-    progress_percent = (total_lp / next_stage_lp) * 100 if next_stage_lp > 0 else 0
-
-    if total_lp >= 5000:
-        stage_name = "Caterpillar"
-        stage_icon = "icons/caterpillar.png"
-    else:
-        stage_name = "Egg"
-        stage_icon = "icons/egg.png"
-
     active_language_name = active_lang.language if active_lang else "None"
+
+    # --------------------------
+    # Determine current + next stage
+    # --------------------------
+    current_stage = STAGES[0]
+    next_stage = None
+
+    for i, stage in enumerate(STAGES):
+        if total_lp >= stage["lp_required"]:
+            current_stage = stage
+            if i + 1 < len(STAGES):
+                next_stage = STAGES[i + 1]
+
+    # If max stage reached
+    if not next_stage:
+        next_stage_lp = current_stage["lp_required"]
+        progress_percent = 100
+    else:
+        next_stage_lp = next_stage["lp_required"]
+        prev_lp = current_stage["lp_required"]
+
+        progress_percent = (
+            (total_lp - prev_lp) / (next_stage_lp - prev_lp)
+        ) * 100
+
+    # --------------------------
+    # Language selection state
+    # --------------------------
+    languages_status = {}
+    for lang in ALL_LANGUAGES:
+        progress = langs.filter(language=lang).first()
+        languages_status[lang] = {
+            "selected": progress.active if progress else False,
+            "unlocked": bool(progress)
+        }
 
     context = {
         "total_lp": total_lp,
         "next_stage_lp": next_stage_lp,
         "progress_percent": progress_percent,
+
         "lumber": profile.lumber,
         "blueprints": profile.blueprints,
-        "active_language": active_language_name,
-        "stage_name": stage_name,
-        "stage_icon": stage_icon
-    }
-    return render(request, "progress.html", context)
 
+        "active_language": active_language_name,
+        "languages": languages_status,
+
+        "stage_name": current_stage["name"],
+        "stage_icon": current_stage["icon"],
+
+        "next_stage_name": next_stage["name"] if next_stage else "MAX",
+
+        "stages": STAGES,  # for evolution table
+    }
+
+    return render(request, "progress.html", context)
 
 @login_required
 def settings(request):
     profile = request.user.userprofile
     today = timezone.now().date()
 
-    if request.method == "POST":
-        if "delete_account" in request.POST:
-            user = request.user
-            auth_logout(request)
-            user.delete()
-            return redirect("/signup/")  # Or wherever you want to redirect after deletion
-
+    if request.method == "POST" and "delete_account" in request.POST:
+        user = request.user
+        auth_logout(request)
+        user.delete()
+        return redirect("/signup/")
+    
     context = {
         "username": request.user.username,
         "streak": profile.streak_count,

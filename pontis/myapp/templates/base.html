@@ -12,6 +12,7 @@
       {% endblock %}
     </title>
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css"  rel="stylesheet" />
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
     <link rel="icon" type="image/png" src="{% static 'pontis/images/icon.png' %}">
   </head>
 
@@ -25,73 +26,67 @@
 
 
     {% if request.path != '/login/' and request.path != '/signup/' %}
-    <nav class="navbar navbar-expand navbar-light bg-light">
+    <nav class="navbar top-navbar justify-content-between">
+      
       <a class="navbar-brand" href="/">PONTIS</a>
-      
-      <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-      
-      <div class="collapse navbar-collapse" id="navbarNav">
-        <ul class="navbar-nav align-items-center">
-          <li class="nav-item">
-            <a class="nav-link" href="/">HOME</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="/lessons/">LESSONS</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="/game/">GAME</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="/progress/">PROGRESS</a>
-          </li>
-          <li class="nav-item">
-            <form method="post" action="{% url 'logout' %}" style="display:inline;">
-              {% csrf_token %}
-              <button type="submit" class="nav-link btn btn-link">LOGOUT</button>
-            </form>
-          </li>
-        </ul>
 
-        {% if request.user.is_authenticated %}
-        <ul class="navbar-nav ml-auto align-items-center">
+      {% if request.user.is_authenticated %}
+      <div class="d-flex align-items-center">
 
-          <li class="nav-item">
-            <span class="nav-link font-weight-bold">{{ request.user.username }}</span>
-          </li>
+        <span class="mr-3 font-weight-bold">{{ request.user.username }}</span>
 
-          <li class="nav-item">
-            <span class="nav-link">
-              <img src="{% static 'icons/lp.png' %}" width="20"> 
-              <span id="navbarLP">{{ request.user.userprofile.get_active_lp }}</span>
-            </span>
-          </li>
+        <span class="mr-3">
+          <img src="{% static 'icons/lp.png' %}" width="20">
+          <span id="navbarLP">{{ request.user.userprofile.get_active_lp }}</span>
+        </span>
 
-          <li class="nav-item">
-            <span class="nav-link">
-              <img src="{% static 'icons/lumber.png' %}" width="20"> 
-              <span id="navbarLumber">{{ request.user.userprofile.lumber }}</span>
-            </span>
-          </li>
+        <span class="mr-3">
+          <img src="{% static 'icons/lumber.png' %}" width="20">
+          <span id="navbarLumber">{{ request.user.userprofile.lumber }}</span>
+        </span>
 
-          <li class="nav-item">
-            <span class="nav-link">
-              <img src="{% static 'icons/blueprint.png' %}" width="20"> 
-              <span id="navbarLP">{{ request.user.userprofile.blueprints }}</span>
-            </span>
-          </li>
+        <span class="mr-3">
+          <img src="{% static 'icons/blueprint.png' %}" width="20">
+          <span id="navbarBlueprint">{{ request.user.userprofile.blueprints }}</span>
+        </span>
 
-          <li class="nav-item">
-            <a class="nav-link" href="/settings/">SETTINGS</a>
-          </li>
+        <a class="nav-link" href="/settings/">SETTINGS</a>
 
-        </ul>
-        {% endif %}
       </div>
+      {% endif %}
     </nav>
     {% endif %}
+    
+    {% if request.path != '/login/' and request.path != '/signup/' %}
+    <nav class="navbar bottom-navbar justify-content-center">
+      
+      {% if request.user.is_authenticated %}
+      <ul class="navbar-nav w-100 d-flex m-0 p-0">
+
+        <li class="nav-item">
+          <a class="nav-link" href="/">HOME</a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link" href="/lessons/">LESSONS</a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link" href="/game/">GAME</a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link" href="/progress/">PROGRESS</a>
+        </li>
+
+      </ul>
+      {% endif %}
+
+    </nav>
+    {% endif %}
+
     <div class="container">{% block content %} {% endblock %}</div>
+
     <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js"></script>
     <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.bundle.min.js" ></script>
   </body>
