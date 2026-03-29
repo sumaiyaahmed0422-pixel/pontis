@@ -33,7 +33,7 @@
       </button>
       
       <div class="collapse navbar-collapse" id="navbarNav">
-        <ul class="navbar-nav">
+        <ul class="navbar-nav align-items-center">
           <li class="nav-item">
             <a class="nav-link" href="/">HOME</a>
           </li>
@@ -53,6 +53,41 @@
             </form>
           </li>
         </ul>
+
+        {% if request.user.is_authenticated %}
+        <ul class="navbar-nav ml-auto align-items-center">
+
+          <li class="nav-item">
+            <span class="nav-link font-weight-bold">{{ request.user.username }}</span>
+          </li>
+
+          <li class="nav-item">
+            <span class="nav-link">
+              <img src="{% static 'icons/lp.png' %}" width="20"> 
+              <span id="navbarLP">{{ request.user.userprofile.get_active_lp }}</span>
+            </span>
+          </li>
+
+          <li class="nav-item">
+            <span class="nav-link">
+              <img src="{% static 'icons/lumber.png' %}" width="20"> 
+              <span id="navbarLumber">{{ request.user.userprofile.lumber }}</span>
+            </span>
+          </li>
+
+          <li class="nav-item">
+            <span class="nav-link">
+              <img src="{% static 'icons/blueprint.png' %}" width="20"> 
+              <span id="navbarLP">{{ request.user.userprofile.blueprints }}</span>
+            </span>
+          </li>
+
+          <li class="nav-item">
+            <a class="nav-link" href="/settings/">SETTINGS</a>
+          </li>
+
+        </ul>
+        {% endif %}
       </div>
     </nav>
     {% endif %}

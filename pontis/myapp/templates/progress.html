@@ -51,7 +51,7 @@
                 <h3>Total LP</h3>
             </div>
 
-            <p>{{ total_lp }}</p>
+            <p id="progressLP" data-next-stage-lp="{{ next_stage_lp }}">{{ total_lp }}</p>
 
         </div>
 
@@ -64,7 +64,7 @@
             
             </div>
             
-            <p>{{ lumber }}</p>
+            <p id="navbarLumber">{{ lumber }}</p>
 
         </div>
 
@@ -77,7 +77,7 @@
             
             </div>
             
-            <p>{{ blueprints }}</p>
+            <p id="navbarBlueprints">{{ blueprints }}</p>
 
         </div>
 
@@ -89,7 +89,7 @@
                 <h3>Language</h3>
             </div>
             
-            <p>{{ active_language }}</p>
+            <p id="navbarActiveLanguage">{{ active_language }}</p>
 
         </div>
 
@@ -111,7 +111,7 @@
         </div>
 
         {# Shows numeric progress toward the next stage #}
-        <small>{{ total_lp }} / {{ next_stage_lp }} LP</small>
+        <small id="progressText">{{ total_lp }} / {{ next_stage_lp }} LP</small>
 
     </div>
 

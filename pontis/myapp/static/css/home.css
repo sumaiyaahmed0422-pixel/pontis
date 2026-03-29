@@ -1,0 +1,145 @@
+/* =========================================================
+   HOME PAGE STYLES 
+   ========================================================= */
+
+/* GENERAL */
+body {
+    background: #79d27a;
+    font-family: Arial, sans-serif;
+}
+
+.home-wrapper {
+    width: 100%;
+    text-align: center;
+}
+
+/* =========================================================
+   LANGUAGE DROPDOWN
+   ========================================================= */
+
+.language-box {
+    margin-bottom: 30px;
+}
+
+.language-box h3 {
+    font-size: 24px;
+    margin-bottom: 12px;
+    color: white;
+}
+
+/* Center + control width */
+.language-box .dropdown {
+    max-width: 320px;
+    margin: 0 auto;
+}
+
+/* Button */
+.language-box .dropdown-toggle {
+    background: #7ea8f8;
+    color: #f2d80c;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 20px;
+    font-size: 18px;
+    font-weight: 600;
+    text-align: left;
+}
+
+.language-box .dropdown-toggle:hover {
+    background: #6c95e6;
+    color: #ffe94d;
+}
+
+/* Dropdown menu */
+.language-box .dropdown-menu {
+    width: 100%;
+    font-size: 18px;
+}
+
+/* Options */
+.language-option {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.language-option:hover {
+    background: #e6f0ff;
+}
+
+/* =========================================================
+   HERO SECTION
+   ========================================================= */
+
+.hero {
+    margin-bottom: 40px;
+}
+
+.hero img {
+    width: 150px;
+    margin-bottom: 20px;
+}
+
+.hero h1 {
+    font-size: 60px;
+    font-weight: 800;
+    color: white;
+    margin-bottom: 10px;
+}
+
+.hero p {
+    font-size: 24px;
+    color: white;
+    margin-bottom: 50px;
+}
+
+/* =========================================================
+   INFO SECTION
+   ========================================================= */
+
+.info-section {
+    max-width: 900px;
+    margin: auto;
+}
+
+.info-section h2 {
+    font-size: 42px;
+    font-weight: 800;
+    color: white;
+    margin-bottom: 18px;
+}
+
+.info-section p {
+    font-size: 20px;
+    line-height: 1.6;
+    color: white;
+    margin-bottom: 18px;
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 768px) {
+    .hero h1 {
+        font-size: 38px;
+    }
+
+    .hero p {
+        font-size: 20px;
+    }
+
+    .info-section h2 {
+        font-size: 32px;
+    }
+
+    .info-section p {
+        font-size: 18px;
+    }
+
+    .hero img {
+        width: 120px;
+    }
+}
