@@ -1,6 +1,7 @@
 from django.contrib.auth import logout as auth_logout
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_POST
 from django.contrib.auth.models import User
 from django.http import JsonResponse
 from django.utils import timezone
@@ -128,6 +129,44 @@ def collect_daily_bonus(request):
     })
 
 
+def unlock_language(request):
+    lang_name = request.POST.get("language")
+
+    if lang_name not in ALL_LANGUAGES:
+        return JsonResponse({"success": False, "error": "Invalid language"})
+
+    profile, _ = UserProfile.objects.get_or_create(user=request.user)
+
+    with transaction.atomic():
+        # Already unlocked?
+        if UserLanguageProgress.objects.filter(
+            user=request.user, language=lang_name
+        ).exists():
+            return JsonResponse({"success": False, "error": "Language already unlocked"})
+
+        # Check blueprints
+        if profile.blueprints < 1:
+            return JsonResponse({"success": False, "error": "Not enough blueprints"})
+
+        # Deduct blueprint
+        profile.blueprints -= 1
+        profile.save()
+
+        # Unlock language (inactive by default)
+        UserLanguageProgress.objects.create(
+            user=request.user,
+            language=lang_name,
+            active=False,
+            lp=0
+        )
+
+    return JsonResponse({
+        "success": True,
+        "unlocked": lang_name,
+        "blueprints": profile.blueprints
+    })
+
+
 @login_required
 def set_language(request):
     """Called when user selects a language from the dropdown"""
@@ -141,32 +180,26 @@ def set_language(request):
     profile, _ = UserProfile.objects.get_or_create(user=request.user)
 
     with transaction.atomic():
-        # Check if this is the first time selecting this language
-        first_time_selection = not UserLanguageProgress.objects.filter(
-            user=request.user, language=lang_name
-        ).exists()
-
-        # Check if this is the user's very first language ever
-        first_language_ever = not UserLanguageProgress.objects.filter(user=request.user).exists()
+        try:
+            lang_progress = UserLanguageProgress.objects.get(
+                user=request.user,
+                language=lang_name
+            )
+        except UserLanguageProgress.DoesNotExist:
+            return JsonResponse({"success": False, "error": "Language not unlocked"})
 
         
-        # Deduct 1 blueprint for the first language
-        if first_time_selection:
-            
-            if profile.blueprints < 1:
-                return JsonResponse({"success": False, "error": "Not enough blueprints to unlock"})
-            profile.blueprints -= 1
-            profile.save()
+        # Check if user has any language ever ACTIVE
+        first_language_ever = not UserLanguageProgress.objects.filter(user=request.user, active=True).exists()
         
-        # Create or get language progress
-        lang_progress, _ = UserLanguageProgress.objects.get_or_create(
-            user=request.user,
-            language=lang_name,
-            defaults={"active": True, "lp": 500 if first_language_ever else 0}
-        )
+        # Give bonus ONLY once
+        if first_language_ever:
+            lang_progress.lp += 500
 
         # Deactivate other languages
         UserLanguageProgress.objects.filter(user=request.user).exclude(id=lang_progress.id).update(active=False)
+        
+        #Activate this one
         lang_progress.active = True
         lang_progress.save()
 
@@ -176,6 +209,7 @@ def set_language(request):
     total_lp = lang_progress.lp
     current_stage = STAGES[0]
     next_stage = None
+    
     for i, stage in enumerate(STAGES):
         if total_lp >= stage["lp_required"]:
             current_stage = stage

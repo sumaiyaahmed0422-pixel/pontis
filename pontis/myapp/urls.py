@@ -4,6 +4,7 @@ from . import views
 urlpatterns = [
     path("", views.home, name="home"),
     path("set-language/", views.set_language, name="set_language"),
+    path("unlock-language/", views.unlock_language, name="unlock_language"),
     path("lessons/", views.lessons, name="lessons"),
     path("game/", views.game_page, name="game"),
     path("game/practice/", views.practice_question, name="practice"),
