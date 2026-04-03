@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}GAME{% endblock %}
+
+{% block content %}
+
+<title>Play Game</title>
+
+  <!-- phaser canvas!! --> 
+<div id="game"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/phaser@3/dist/phaser.min.js"></script>
+
+<script src="{% static 'js/game.js' %}"></script>
+
+<script>
+
+// global game options
+let gameOptions = {
+    platformStartSpeed: 350,
+    spawnRange: [300, 700],
+    playerGravity: 900,
+    jumpForce: 400,
+    playerStartPosition: 200,
+    jumps: 1
+}
+
+const phaserConfig = {
+    type: Phaser.AUTO,
+    parent: "game",
+    width: 1280,
+    height: 720,
+    backgroundColor: "#5DACD8",
+    scene: {
+        init: initScene,
+        preload: preloadScene,
+        create: createScene,
+        update: updateScene
+    }
+};
+
+const game = new Phaser.Game(phaserConfig);
+
+var smallerClouds, largerClouds;
+
+function initScene() {}
+
+function preloadScene() {
+    this.load.image("largerClouds", "/static/icons/largerClouds.png");
+    this.load.image("smallerClouds", "/static/icons/smallerClouds.png");
+}
+
+function createScene() {
+    largerClouds = this.add.tileSprite(640, 200, 1280, 400, "largerClouds");
+    smallerClouds = this.add.tileSprite(640, 200, 1280, 400, "smallerClouds");
+}
+
+function updateScene() {
+    largerClouds.tilePositionX += 0.5;
+    smallerClouds.tilePositionX += 0.25;
+}
+
+</script>
+
+
+{% endblock %}

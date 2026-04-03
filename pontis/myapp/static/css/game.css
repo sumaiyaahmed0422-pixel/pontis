@@ -127,3 +127,14 @@ h1, h5 {
     font-size: 22px;
     cursor: pointer;
 }
+
+#game-canvas {
+    width: 1334px;
+    height: 750px;
+    margin: 0 auto;
+    display: block;
+}
+
+canvas {
+    display: block;
+}

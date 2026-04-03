@@ -1,5 +1,3 @@
-let game;
- 
 // global game options
 let gameOptions = {
     platformStartSpeed: 350,
@@ -10,70 +8,69 @@ let gameOptions = {
     jumps: 1
 }
 
-window.onload = function() {
- 
-    let gameConfig = {
-        type: Phaser.AUTO,
-        width: 1334,
-        height: 750,
-        parent: "game-canvas",
-        scene: playGame,
-        backgroundColor: 0x444444,
- 
-        // physics settings
-        physics: {
-            default: "arcade"
+const phaserConfig = {
+    type: Phaser.AUTO,
+    parent: "game",
+    width: 1280,
+    height: 720,
+    backgroundColor: "#5DACD8",
+
+    physics: {
+        default: "arcade",
+        arcade: {
+            gravity: {y: gameOptions.playerGravity},
+            debug: false
         }
+    },
+
+    scene: {
+        init: initScene,
+        preload: preloadScene,
+        create: createScene,
+        update: updateScene
     }
-    game = new Phaser.Game(gameConfig);
-    window.focus();
-    // resize();
-    // window.addEventListener("resize", resize, false);
+};
+
+const game = new Phaser.Game(phaserConfig);
+
+var smallerClouds, largerClouds;
+
+function initScene() {}
+
+function preloadScene() {
+    this.load.image("largerClouds", "/static/icons/largerClouds.png");
+    this.load.image("smallerClouds", "/static/icons/smallerClouds.png");
+    // this.load.image("player", "/static/icons/player.png");
+
 }
- 
-// playGame scene
-class playGame extends Phaser.Scene{
-    constructor(){
-        super("PlayGame");
-    }
 
-    preload(){
-        this.load.image("player", "/static/icons/player.png");
-        this.load.image("ground", "ground.png");
-    }
+function createScene() {
+    largerClouds = this.add.tileSprite(640, 200, 1280, 400, "largerClouds");
+    smallerClouds = this.add.tileSprite(640, 200, 1280, 400, "smallerClouds");
 
-    create(){
-    
-        this.playerJumps = 0;
- 
-        // adding the player, setting its gravity and height
-        this.player = this.physics.add.sprite(gameOptions.playerStartPosition, game.config.height / 2, "player");
-        this.player.setGravityY(gameOptions.playerGravity);
-        
-        // adding a solid and immovable image to be the ground
-        this.ground = this.physics.add.staticImage(game.config.width / 2, 700, "ground");
-        this.ground.setDisplaySize(game.config.width, 50);
-        this.ground.refreshBody();
+    const groundHeight = 80;
+    const groundY = 720 - groundHeight;
 
-        // setting collisions between the player and the ground to enable jumping, etc.
-        this.physics.add.collider(this.player, this.ground);
- 
-        // checks for user input, will switch to up/down arrows
-        this.input.on("pointerdown", this.jump, this);
-    }
+    const groundGraphics = this.add.graphics();
 
-    // just in case player falls off the screen
-    update(){
-        if(this.player.y > game.config.height){
-            this.scene.restart();
-        }
-    }
- 
-    // player jumps as long as it starts out on the ground
-    jump(){
-        if(this.player.body.touching.down) {
-            this.player.setVelocityY(gameOptions.jumpForce * -1);
-        }
-    }
-    
+    // dirt look of the ground with a grass layer on top
+    groundGraphics.fillStyle(0xC8A96E);
+    groundGraphics.fillRect(0, 4, 1280, groundHeight - 4);
+    groundGraphics.fillStyle(0x5A9E3A);
+    groundGraphics.fillRect(0, 0, 1280, 16);
+
+    groundGraphics.generateTexture("ground", 1280, groundHeight);
+    groundGraphics.destroy();
+
+    this.ground = this.add.tileSprite(640, groundY + groundHeight / 2, 1280, groundHeight, "ground");
+    this.physics.add.existing(this.ground, true);
+
+
+
+}
+
+function updateScene() {
+    largerClouds.tilePositionX += 1;
+    smallerClouds.tilePositionX += 0.5;
+    this.ground.tilePositionX += 3;
 }

@@ -13,7 +13,7 @@
     <!--play game button--> 
     <div class="play-section">
         <!--update after creating actual game/start page and logic-->
-        <a href="/game/start" onclick="return false;" class="play-button">PLAY GAME</a> 
+        <a href="/game/play" onclick="return true;" class="play-button">PLAY GAME</a> 
     </div>
 
     <!--practice question button-->
@@ -45,8 +45,6 @@
     </div>
 </div>
 
-<div id="game-canvas"></div>
-
 <script>
     // functions to open and close instructions modal (pop-out element)
     function openInstructions() {
@@ -64,8 +62,5 @@
     }
 }
 </script>
-
-<script src="https://cdn.jsdelivr.net/npm/phaser@3/dist/phaser.js"></script>
-<script src="{% static 'js/game.js' %}"></script>
 
 {% endblock %}

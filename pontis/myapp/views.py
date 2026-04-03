@@ -337,6 +337,6 @@ def practice_question(request):
 
 
 @login_required
-def start_game(request):
-    return render(request, "play_game.html")
+def play_game(request):
+    return render(request, "play.html")
 
