@@ -40,7 +40,7 @@ function initScene() {}
 function preloadScene() {
     this.load.image("largerClouds", "/static/icons/largerClouds.png");
     this.load.image("smallerClouds", "/static/icons/smallerClouds.png");
-    // this.load.image("player", "/static/icons/player.png");
+    this.load.image("player", "/static/icons/player.png");
 
 }
 
@@ -59,14 +59,30 @@ function createScene() {
     groundGraphics.fillStyle(0x5A9E3A);
     groundGraphics.fillRect(0, 0, 1280, 16);
 
+
     groundGraphics.generateTexture("ground", 1280, groundHeight);
     groundGraphics.destroy();
 
     this.ground = this.add.tileSprite(640, groundY + groundHeight / 2, 1280, groundHeight, "ground");
     this.physics.add.existing(this.ground, true);
 
+    // adding the player to the scene
+    this.playerJumps = 0;
+    this.player = this.physics.add.sprite(gameOptions.playerStartPosition, 360, "player");
+    this.player.setGravityY(gameOptions.playerGravity);
 
+    // collider between player and ground
+    this.physics.add.collider(this.player, this.ground);
 
+    // input from mouse
+    this.input.on("pointerdown", jump, this);
+
+}
+
+function jump() {
+    if(this.player.body.touching.down){
+        this.player.setVelocityY(gameOptions.jumpForce * -1);
+    }
 }
 
 function updateScene() {
