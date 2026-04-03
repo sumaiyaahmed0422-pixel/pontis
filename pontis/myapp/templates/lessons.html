@@ -6,10 +6,42 @@
 
 <link rel="stylesheet" href="{% static 'css/lessons.css' %}">
 
-<!-- instead of applying style globally, using a wrapper for the page style-->
+
 <div class="page-wrapper"> 
 
-  <h1>Lessons</h1>
+  <!-- Lessons Hierchical structure-->
+  <div class="main-lessons-bar">
+    <h1>Lessons</h1>
+  </div>
+  
+   
+  <div class="category-bar">
+    <h2>Spanish</h2>
+  </div>
+
+  <div class="sub-lesson-nav">
+  <a href="#" class="lesson-link active">
+    Lesson 1 <img src="{% static 'icons/chilipepper.png' %}" class="stat-icon" alt="chili" style="height: 1em; vertical-align: middle;">
+    
+  </a>
+  <a href="#" class="lesson-link">
+    Lesson 2 
+    <img src="{% static 'icons/chilipepper.png' %}" class="stat-icon alt="chili" style="height: 1em; vertical-align: middle;">
+    <img src="{% static 'icons/chilipepper.png' %}" class="stat-icon alt="chili" style="height: 1em; vertical-align: middle;">
+  </a>
+  <a href="#" class="lesson-link">
+    Lesson 3 
+    <img src="{% static 'icons/chilipepper.png' %}" class="stat-icon alt="chili" style="height: 1em; vertical-align: middle;">
+    <img src="{% static 'icons/chilipepper.png' %}" class="stat-icon alt="chili" style="height: 1em; vertical-align: middle;">
+    <img src="{% static 'icons/chilipepper.png' %}" class="stat-icon alt="chili" style="height: 1em; vertical-align: middle;">
+  </a>
+  <a href="#" class="lesson-link">
+    Lesson 4 <img src="{% static 'icons/fire.png' %}" class="stat-icon alt="fire" style="height: 1em; vertical-align: middle;">
+  </a>
+</div>
+  
+
+  <h1>Progresstion</h1>
   <div class="app-container">
   
     <!-- A. Progress Bar -->
@@ -21,19 +53,21 @@
     <!-- B. Display Card -->
     <div class="card-scene">
       <div class="card">
+        
         <!-- Front of card -->
         <div class="card-face card-front">
           <h1 class="main-text">Hola</h1>
         
           <!-- C. Display Answer -->
-          <div class="answer-box">OH-lah</div>
+          <div class="answer-box">Flip!</div>
         </div>
       
         <!-- Back of card (visible on hover) -->
         <div class="card-face card-back">
           <h1 class="main-text">Hello</h1>
           <div class="translation-text">Greeting used in Spanish</div>
-        </div>
+          <div class="answer-box flip-back-btn" style="margin-top: 20px;">Flip Back!</div>
+        </div>   
       </div>
     </div>
 
@@ -52,12 +86,21 @@
 
 </div>
 
-<!-- JS for the flashcard to flip only when clicked, using "flipped" class -->
 <script>
   const card = document.querySelector('.card');
+  const flipToBackBtn = document.querySelector('.card-front .answer-box');
+  const flipToFrontBtn = document.querySelector('.flip-back-btn');
 
-  card.addEventListener('click', () => {
-    card.classList.toggle('flipped');
+  // Flip to Back
+  flipToBackBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    card.classList.add('flipped');
+  });
+
+  // Flip to Front
+  flipToFrontBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    card.classList.remove('flipped');
   });
 </script>
 

@@ -49,6 +49,65 @@ body {
   border-right: 2px solid #222;
 }
 
+/* Container for the headers */
+.main-lessons-bar, .category-bar {
+  width: 100%;
+  text-align: center;
+  border-bottom: 2px solid #222;
+  background-color: #fcfbf5;
+}
+
+.main-lessons-bar h1 {
+  margin: 20px 0;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.category-bar h2 {
+  margin: 10px 0;
+  font-family: 'Courier New', Courier, monospace;
+  color: #555;
+}
+
+/* Sub-bar for Lesson 1, 2, 3, 4 */
+.sub-lesson-nav {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  padding: 15px;
+  background-color: #e0e0e0;
+  width: 100%;
+  border-bottom: 2px solid #222;
+}
+
+.lesson-link {
+  text-decoration: none;
+  color: #222;
+  font-weight: bold;
+  font-family: 'Courier New', Courier, monospace;
+  padding: 5px 10px;
+  border: 2px solid transparent;
+}
+
+.lesson-link:hover {
+  border: 2px solid #222;
+  background-color: #fcfbf5;
+}
+
+.lesson-link.active {
+  background-color: #6a93c7;
+  color: white;
+  border: 2px solid #222;
+}
+
+/* Styling for difficulty icons within links */
+.lesson-link img {
+  height: 18px; /* Slightly smaller than the text height */
+  width: auto;
+  margin-left: 4px;
+  vertical-align: text-bottom; /* Aligns the icon nicely with the baseline of the text */
+}
+
 /* B. Display Card (with Flip effect) */
 .card-scene {
   width: 100%;
@@ -63,16 +122,25 @@ body {
   position: relative;
   transition: transform 0.6s;
   transform-style: preserve-3d;
-  cursor: pointer;
+  cursor: default;
 }
 
-/* Flips the card on hover */
-/* .card-scene:hover .card {
-  transform: rotateY(180deg);
-} */
 
+/* 1. The flip animation (Bottom-to-Top) */
 .card.flipped {
-  transform: rotateY(180deg);
+  transform: rotateX(-180deg);
+}
+
+/* 2. UPDATE: This keeps the shadow at the bottom of the screen 
+      even when the card is upside down */
+.card.flipped .card-face {
+  box-shadow: 12px -12px 0px 0px #222;
+}
+
+/* 3. The Back Face: Rotated 180deg so it is upright 
+      after the card flips over */
+.card-back {
+  transform: rotateX(180deg);
 }
 
 .card-face {
@@ -90,9 +158,7 @@ body {
   justify-content: center;
 }
 
-.card-back {
-  transform: rotateY(180deg);
-}
+
 
 .main-text {
   font-family: "Times New Roman", Times, serif;
@@ -108,6 +174,8 @@ body {
   padding: 10px 30px;
   font-size: 1.2rem;
   margin-bottom: 15px;
+  cursor: pointer;
+  user-select: none;/* add this to show it clicable */
 }
 
 .translation-text {
@@ -166,4 +234,5 @@ body {
   text-transform: uppercase;
   transition: opacity 0.2s;
 }
+
 .btn-next:hover { opacity: 0.8; }
