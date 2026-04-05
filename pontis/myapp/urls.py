@@ -14,4 +14,6 @@ urlpatterns = [
     path("collect-welcome-bonus/", views.collect_welcome_bonus, name="collect_welcome_bonus"),
     path("collect-daily-bonus/", views.collect_daily_bonus, name="collect_daily_bonus"),
     path('select-language/', views.select_language, name='select_language'),
+    path("store/", views.store, name="store"),
+    path("store/buy-blueprint/", views.buy_blueprint, name="buy_blueprint"),
 ]
