@@ -19,6 +19,9 @@
     <p id="topic-line" class="answer-list"></p>
 
     <div id="choices-container"></div>
+
+    <div id="feedback-box"></div>
+
     <div class="controls">
       <button class="main-btn" onclick="submitSelectedAnswer()">Submit</button>
       <button class="secondary-btn" onclick="resumeGame()">Resume</button>
@@ -27,28 +30,6 @@
 </div>
 
 <style>
-/* =========================================================
-   GAME.HTML OVERVIEW
-   =========================================================
-   This template displays the Spanish game interface.
-
-   It expects context values from the game() view:
-   - question
-   - feedback
-   - explanation
-   - unlocked_message
-   - current_difficulty
-   - correct_in_level
-   - total_correct
-   - total_answered
-   - lp
-
-   The page is intentionally simple:
-   - one question at a time
-   - four multiple-choice answers
-   - progress statistics
-   - feedback after submission
-   ========================================================= */
 
 .game-wrapper{
     max-width: 850px;

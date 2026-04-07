@@ -20,7 +20,7 @@ const phaserConfig = {
         arcade: {
             gravity: {y: gameOptions.playerGravity},
             fps: 60,
-            debug: true
+            debug: false
         }
     },
 
@@ -169,6 +169,7 @@ function resumeGame() {
 
     selectedAnswer = null;
     document.getElementById("choices-container").innerHTML = "";
+    document.getElementById("feedback-box").innerHTML = "";
 }
 
 // populating the UI with question data from API endpoint
@@ -233,11 +234,26 @@ async function submitSelectedAnswer() {
 
     const result = await res.json();
 
+    const feedbackBox = document.getElementById("feedback-box");
+
     if (result.correct) {
-        alert("Correct!\n" + result.explanation);
+        feedbackBox.innerHTML = `
+            <div class="feedback-box feedback-correct">
+                Correct!
+            </div>
+            <div class="explanation-box">
+                ${result.explanation}
+            </div>
+        `;
     } else {
-        alert("Wrong\n" + result.explanation);
+        feedbackBox.innerHTML = `
+            <div class="feedback-box feedback-wrong">
+                Incorrect
+            </div>
+            <div class="explanation-box">
+                ${result.explanation}
+            </div>
+        `;
     }
 
-    resumeGame();
 }

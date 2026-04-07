@@ -534,7 +534,7 @@ def get_question(request):
 
     question = (
         Question.objects
-        .filter(difficulty=difficulty)
+        .filter(difficulty=difficulty, is_active=True)
         .order_by('?')
         .first()
     )
