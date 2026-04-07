@@ -135,28 +135,27 @@ function updateScene() {
 
 function handleQuestionStart(player, questionPillar) {
     const scene = player.scene;
+
+    if (scene.isQuestionActive) return;    
+
     scene.physics.pause();
     scene.isQuestionActive = true;
 
     player.setTint(0xff0000);
-    console.log("Triggering question popup now...");
     
-    const overlay = document.getElementById("question-overlay");
-    if (overlay) {
-        overlay.style.display = "block";
-    }    
+    getQuestion();
 
 }
 
-function showQuestion() {
-    game.scene.scenes[0].physics.pause();
-    game.scene.scenes[0].isQuestionActive = true;
-
-    const overlay = document.getElementById("question-overlay");
-    if (overlay) {
-        overlay.style.display = "block";
-    }
+function getCSRFToken() {
+    return document.cookie
+        .split('; ')
+        .find(row => row.startsWith('csrftoken='))
+        ?.split('=')[1];
 }
+
+let currentQuestion = null;
+let selectedAnswer = null;
 
 function resumeGame() {
     document.getElementById("question-overlay").style.display = "none";
@@ -166,6 +165,79 @@ function resumeGame() {
     scene.isQuestionActive = false;
 
     scene.player.clearTint();
-
     scene.questionPillar.x = 2500;
+
+    selectedAnswer = null;
+    document.getElementById("choices-container").innerHTML = "";
+}
+
+// populating the UI with question data from API endpoint
+
+async function getQuestion() {
+    const res = await fetch('/get-question/');
+    const data = await res.json();
+
+    currentQuestion = data;
+    showQuestion(data);
+
+    console.log("QUESTION DATA:", data);
+}
+
+function showQuestion(data) {
+    const overlay = document.getElementById("question-overlay");
+    const questionText = document.getElementById("question-text");
+    const topicLine = document.getElementById("topic-line");
+    const choicesContainer = document.getElementById("choices-container");
+
+    overlay.style.display = "block";
+
+    questionText.innerText = data.prompt;
+    topicLine.innerText = `Topic: ${data.topic} | Difficulty: ${data.difficulty}`;
+
+    choicesContainer.innerHTML = "";
+
+    data.choices.forEach(choice => {
+        const label = document.createElement("label");
+        label.className = "answer-option";
+
+        const input = document.createElement("input");
+        input.type = "radio";
+        input.name = "answer";
+        input.value = choice;
+
+        input.onclick = () => {
+            selectedAnswer = choice;
+        };
+
+        label.appendChild(input);
+        label.appendChild(document.createTextNode(choice));
+
+        choicesContainer.appendChild(label);
+    });
+}
+
+async function submitSelectedAnswer() {
+    if (!selectedAnswer) return alert("Select an answer!");
+
+    const res = await fetch('/submit-answer/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCSRFToken()
+        },
+        body: JSON.stringify({
+            question_id: currentQuestion.id,
+            selected_answer: selectedAnswer
+        })
+    });
+
+    const result = await res.json();
+
+    if (result.correct) {
+        alert("Correct!\n" + result.explanation);
+    } else {
+        alert("Wrong\n" + result.explanation);
+    }
+
+    resumeGame();
 }
