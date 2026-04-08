@@ -3,105 +3,125 @@
 {% block title %}LESSONS{% endblock %}
 
 {% block content %}
-
 <link rel="stylesheet" href="{% static 'css/lessons.css' %}">
 
-
 <div class="page-wrapper"> 
-
-  <!-- Lessons Hierchical structure-->
   <div class="main-lessons-bar">
     <h1>Lessons</h1>
   </div>
   
-   
   <div class="category-bar">
-    <h2>Spanish</h2>
+    <div class="spanish-btn">Spanish</div>
   </div>
 
   <div class="sub-lesson-nav">
-  <a href="#" class="lesson-link active">
-    Lesson 1 <img src="{% static 'icons/chilipepper.png' %}" class="stat-icon" alt="chili" style="height: 1em; vertical-align: middle;">
-    
-  </a>
-  <a href="#" class="lesson-link">
-    Lesson 2 
-    <img src="{% static 'icons/chilipepper.png' %}" class="stat-icon alt="chili" style="height: 1em; vertical-align: middle;">
-    <img src="{% static 'icons/chilipepper.png' %}" class="stat-icon alt="chili" style="height: 1em; vertical-align: middle;">
-  </a>
-  <a href="#" class="lesson-link">
-    Lesson 3 
-    <img src="{% static 'icons/chilipepper.png' %}" class="stat-icon alt="chili" style="height: 1em; vertical-align: middle;">
-    <img src="{% static 'icons/chilipepper.png' %}" class="stat-icon alt="chili" style="height: 1em; vertical-align: middle;">
-    <img src="{% static 'icons/chilipepper.png' %}" class="stat-icon alt="chili" style="height: 1em; vertical-align: middle;">
-  </a>
-  <a href="#" class="lesson-link">
-    Lesson 4 <img src="{% static 'icons/fire.png' %}" class="stat-icon alt="fire" style="height: 1em; vertical-align: middle;">
-  </a>
-</div>
-  
+    <button class="lesson-link active" data-target="1">
+      Lesson 1 <img src="{% static 'icons/chilipepper.png' %}" class="stat-icon" alt="chili">
+    </button>
+    <button class="lesson-link" data-target="2">
+      Lesson 2 
+      <img src="{% static 'icons/chilipepper.png' %}" class="stat-icon" alt="chili">
+      <img src="{% static 'icons/chilipepper.png' %}" class="stat-icon" alt="chili">
+    </button>
+    <button class="lesson-link" data-target="3">
+      Lesson 3 
+      <img src="{% static 'icons/chilipepper.png' %}" class="stat-icon" alt="chili">
+      <img src="{% static 'icons/chilipepper.png' %}" class="stat-icon" alt="chili">
+      <img src="{% static 'icons/chilipepper.png' %}" class="stat-icon" alt="chili">
+    </button>
+    <button class="lesson-link" data-target="4">
+      Lesson 4 <img src="{% static 'icons/fire.png' %}" class="stat-icon" alt="fire">
+    </button>
+  </div>
 
-  <h1>Progresstion</h1>
   <div class="app-container">
-  
-    <!-- A. Progress Bar -->
-    <div class="progress-bar-container">
-      <div class="progress-fill"></div>
+    <div id="card-container">
+      <div class="card-scene" data-lesson="1"><div class="card"><div class="card-face card-front"><h1 class="main-text">Hola</h1><div class="answer-box">Flip!</div></div><div class="card-face card-back"><h1 class="main-text">Hello</h1><div class="answer-box">Back</div></div></div></div>
+      <div class="card-scene" data-lesson="1"><div class="card"><div class="card-face card-front"><h1 class="main-text">Gracias</h1><div class="answer-box">Flip!</div></div><div class="card-face card-back"><h1 class="main-text">Thanks</h1><div class="answer-box">Back</div></div></div></div>
+      <div class="card-scene" data-lesson="1"><div class="card"><div class="card-face card-front"><h1 class="main-text">Sí</h1><div class="answer-box">Flip!</div></div><div class="card-face card-back"><h1 class="main-text">Yes</h1><div class="answer-box">Back</div></div></div></div>
+      <div class="card-scene" data-lesson="1"><div class="card"><div class="card-face card-front"><h1 class="main-text">No</h1><div class="answer-box">Flip!</div></div><div class="card-face card-back"><h1 class="main-text">No</h1><div class="answer-box">Back</div></div></div></div>
+
+      <div class="card-scene" data-lesson="2"><div class="card"><div class="card-face card-front"><h1 class="main-text">Uno</h1><div class="answer-box">Flip!</div></div><div class="card-face card-back"><h1 class="main-text">One</h1><div class="answer-box">Back</div></div></div></div>
+      <div class="card-scene" data-lesson="2"><div class="card"><div class="card-face card-front"><h1 class="main-text">Dos</h1><div class="answer-box">Flip!</div></div><div class="card-face card-back"><h1 class="main-text">Two</h1><div class="answer-box">Back</div></div></div></div>
+      <div class="card-scene" data-lesson="2"><div class="card"><div class="card-face card-front"><h1 class="main-text">Tres</h1><div class="answer-box">Flip!</div></div><div class="card-face card-back"><h1 class="main-text">Three</h1><div class="answer-box">Back</div></div></div></div>
+      <div class="card-scene" data-lesson="2"><div class="card"><div class="card-face card-front"><h1 class="main-text">Cuatro</h1><div class="answer-box">Flip!</div></div><div class="card-face card-back"><h1 class="main-text">Four</h1><div class="answer-box">Back</div></div></div></div>
+
+      <div class="card-scene" data-lesson="3"><div class="card"><div class="card-face card-front"><h1 class="main-text">Rojo</h1><div class="answer-box">Flip!</div></div><div class="card-face card-back"><h1 class="main-text">Red</h1><div class="answer-box">Back</div></div></div></div>
+      <div class="card-scene" data-lesson="3"><div class="card"><div class="card-face card-front"><h1 class="main-text">Azul</h1><div class="answer-box">Flip!</div></div><div class="card-face card-back"><h1 class="main-text">Blue</h1><div class="answer-box">Back</div></div></div></div>
+      <div class="card-scene" data-lesson="3"><div class="card"><div class="card-face card-front"><h1 class="main-text">Verde</h1><div class="answer-box">Flip!</div></div><div class="card-face card-back"><h1 class="main-text">Green</h1><div class="answer-box">Back</div></div></div></div>
+      <div class="card-scene" data-lesson="3"><div class="card"><div class="card-face card-front"><h1 class="main-text">Gris</h1><div class="answer-box">Flip!</div></div><div class="card-face card-back"><h1 class="main-text">Grey</h1><div class="answer-box">Back</div></div></div></div>
+
+      <div class="card-scene" data-lesson="4"><div class="card"><div class="card-face card-front"><h1 class="main-text">Perro</h1><div class="answer-box">Flip!</div></div><div class="card-face card-back"><h1 class="main-text">Dog</h1><div class="answer-box">Back</div></div></div></div>
+      <div class="card-scene" data-lesson="4"><div class="card"><div class="card-face card-front"><h1 class="main-text">Gato</h1><div class="answer-box">Flip!</div></div><div class="card-face card-back"><h1 class="main-text">Cat</h1><div class="answer-box">Back</div></div></div></div>
+      <div class="card-scene" data-lesson="4"><div class="card"><div class="card-face card-front"><h1 class="main-text">Agua</h1><div class="answer-box">Flip!</div></div><div class="card-face card-back"><h1 class="main-text">Water</h1><div class="answer-box">Back</div></div></div></div>
+      <div class="card-scene" data-lesson="4"><div class="card"><div class="card-face card-front"><h1 class="main-text">Comida</h1><div class="answer-box">Flip!</div></div><div class="card-face card-back"><h1 class="main-text">Food</h1><div class="answer-box">Back</div></div></div></div>
     </div>
 
-
-    <!-- B. Display Card -->
-    <div class="card-scene">
-      <div class="card">
-        
-        <!-- Front of card -->
-        <div class="card-face card-front">
-          <h1 class="main-text">Hola</h1>
-        
-          <!-- C. Display Answer -->
-          <div class="answer-box">Flip!</div>
-        </div>
-      
-        <!-- Back of card (visible on hover) -->
-        <div class="card-face card-back">
-          <h1 class="main-text">Hello</h1>
-          <div class="translation-text">Greeting used in Spanish</div>
-          <div class="answer-box flip-back-btn" style="margin-top: 20px;">Flip Back!</div>
-        </div>   
-      </div>
+    <div class="controls-container">
+      <button class="btn-prev">PREV</button>
+      <button class="btn-next">NEXT</button>
     </div>
-
   </div>
-
-  <div class="controls-container">
-    <!-- E. Navigation Previous -->
-    <button class="btn-prev">&larr; PREV</button>
-
-    <!-- D. Progress Questions -->
-    
-
-    <!-- F. Navigation Next -->
-    <button class="btn-next">NEXT &rarr;</button>
-  </div>
-
 </div>
 
 <script>
-  const card = document.querySelector('.card');
-  const flipToBackBtn = document.querySelector('.card-front .answer-box');
-  const flipToFrontBtn = document.querySelector('.flip-back-btn');
+  const container = document.getElementById('card-container');
+  const lessonLinks = document.querySelectorAll('.lesson-link');
 
-  // Flip to Back
-  flipToBackBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    card.classList.add('flipped');
+  function updateUI() {
+    const allCards = document.querySelectorAll('.card-scene');
+    if (allCards.length === 0) return;
+
+    const topLesson = allCards[0].dataset.lesson;
+    
+    // Reset flip on top card
+    allCards[0].querySelector('.card').classList.remove('flipped');
+
+    // Update active tab highlight
+    lessonLinks.forEach(link => {
+      link.classList.toggle('active', link.dataset.target === topLesson);
+    });
+  }
+
+  // NEXT: Queue (FIFO) - Move first card to the back
+  document.querySelector('.btn-next').addEventListener('click', () => {
+    const firstCard = container.firstElementChild;
+    firstCard.style.transform = "translateX(120%) rotate(10deg)";
+    setTimeout(() => {
+      container.appendChild(firstCard); 
+      firstCard.style.transform = "";
+      updateUI();
+    }, 300);
   });
 
-  // Flip to Front
-  flipToFrontBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    card.classList.remove('flipped');
+  // PREV: Reverse Queue - Move last card to the front
+  document.querySelector('.btn-prev').addEventListener('click', () => {
+    const lastCard = container.lastElementChild;
+    container.prepend(lastCard); 
+    updateUI();
   });
+
+  // Tab Navigation: Reorder deck until Lesson X is on top
+  lessonLinks.forEach(link => {
+    link.addEventListener('click', () => {
+      const target = link.dataset.target;
+      // Safety limit to avoid infinite loops
+      for (let i = 0; i < 20; i++) {
+        if (container.firstElementChild.dataset.lesson === target) break;
+        container.appendChild(container.firstElementChild);
+      }
+      updateUI();
+    });
+  });
+
+  // Flip logic
+  document.addEventListener('click', (e) => {
+    if (e.target.classList.contains('answer-box')) {
+      e.target.closest('.card').classList.toggle('flipped');
+    }
+  });
+
+  // Initial UI check
+  updateUI();
 </script>
-
 {% endblock %}
