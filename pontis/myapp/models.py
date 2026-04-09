@@ -54,3 +54,111 @@ class UserLanguageProgress(models.Model):
 
     def __str__(self):
         return f"{self.user.username} - {self.language}"
+
+
+# ============================================================
+# QUESTION MODEL
+# ------------------------------------------------------------
+# This model stores Spanish quiz questions for the game page.
+#
+# Each Question record represents one multiple-choice question.
+#
+# Every question has:
+# - a topic
+# - a difficulty level from 1 to 8
+# - the main prompt
+# - four possible answers
+# - one correct answer
+# - a short explanation
+#
+# TOPICS USED:
+# - numbers
+# - animals
+# - greetings
+# - places
+# - sentences
+#
+# DIFFICULTY SCALE:
+# - 1 = easiest
+# - 8 = hardest
+#
+# GAME USAGE:
+# The game page filters questions by difficulty and randomly
+# selects one active question at a time.
+# ============================================================
+class Question(models.Model):
+    TOPIC_CHOICES = [
+        ("numbers", "Numbers"),
+        ("animals", "Animals"),
+        ("greetings", "Greetings"),
+        ("places", "Places"),
+        ("sentences", "Sentences"),
+    ]
+
+    # --------------------------------------------------------
+    # topic
+    # --------------------------------------------------------
+    # Stores the category of the question.
+    # Example values:
+    # - numbers
+    # - animals
+    # - greetings
+    topic = models.CharField(max_length=20, choices=TOPIC_CHOICES)
+
+    # --------------------------------------------------------
+    # difficulty
+    # --------------------------------------------------------
+    # Stores the difficulty level of the question.
+    # Expected range is 1 through 8.
+    difficulty = models.PositiveSmallIntegerField()
+
+    # --------------------------------------------------------
+    # prompt
+    # --------------------------------------------------------
+    # The actual question text shown to the player.
+    prompt = models.TextField()
+
+    # --------------------------------------------------------
+    # answer choices
+    # --------------------------------------------------------
+    # Four possible answers shown on the game page.
+    # One of these will match correct_answer exactly.
+    choice_a = models.CharField(max_length=255)
+    choice_b = models.CharField(max_length=255)
+    choice_c = models.CharField(max_length=255)
+    choice_d = models.CharField(max_length=255)
+
+    # --------------------------------------------------------
+    # correct_answer
+    # --------------------------------------------------------
+    # Stores the exact correct answer string.
+    # The selected answer is compared directly to this field.
+    correct_answer = models.CharField(max_length=255)
+
+    # --------------------------------------------------------
+    # explanation
+    # --------------------------------------------------------
+    # Optional educational explanation shown after answering.
+    explanation = models.TextField(blank=True)
+
+    # --------------------------------------------------------
+    # is_active
+    # --------------------------------------------------------
+    # Lets a question stay in the database but be hidden from
+    # the game if needed.
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        # ----------------------------------------------------
+        # ordering
+        # ----------------------------------------------------
+        # Default ordering when no custom order is specified.
+        ordering = ["difficulty", "topic", "id"]
+
+    def __str__(self):
+        """
+        Return a readable description of the question.
+
+        Helpful in Django admin, Django shell, and debugging.
+        """
+        return f"Difficulty {self.difficulty} - {self.topic} - {self.prompt[:50]}"

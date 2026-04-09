@@ -6,7 +6,7 @@ from django.contrib.auth.models import User
 from django.http import JsonResponse
 from django.utils import timezone
 from django.db import transaction
-from .models import UserProfile, UserLanguageProgress
+from ..models import UserProfile, UserLanguageProgress
 
 ALL_LANGUAGES = ["Spanish", "Portuguese", "Bengali"]
 
@@ -209,8 +209,8 @@ def practice_question(request):
 
 
 @login_required
-def start_game(request):
-    return render(request, "play_game.html")
+def play_game(request):
+    return render(request, "play.html")
 
 
 @login_required
