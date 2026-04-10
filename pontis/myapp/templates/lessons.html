@@ -3,62 +3,230 @@
 {% block title %}LESSONS{% endblock %}
 
 {% block content %}
-
 <link rel="stylesheet" href="{% static 'css/lessons.css' %}">
 
-<!-- instead of applying style globally, using a wrapper for the page style-->
 <div class="page-wrapper"> 
-
-  <h1>Lessons</h1>
-  <div class="app-container">
+  <div class="main-lessons-bar">
+    <h1>Lessons</h1>
+  </div>
   
-    <!-- A. Progress Bar -->
-    <div class="progress-bar-container">
-      <div class="progress-fill"></div>
-    </div>
+  <div class="category-bar">
+    <div class="spanish-btn">Spanish</div>
+  </div>
 
+  <div class="sub-lesson-nav">
+    <button class="lesson-link active" data-target="1">Lesson 1 🌶️</button>
+    <button class="lesson-link" data-target="2">Lesson 2 🌶️🌶️</button>
+    <button class="lesson-link" data-target="3">Lesson 3 🌶️🌶️🌶️</button>
+    <button class="lesson-link" data-target="4">Lesson 4 🔥</button>
+  </div>
 
-    <!-- B. Display Card -->
-    <div class="card-scene">
-      <div class="card">
-        <!-- Front of card -->
-        <div class="card-face card-front">
-          <h1 class="main-text">Hola</h1>
-        
-          <!-- C. Display Answer -->
-          <div class="answer-box">OH-lah</div>
-        </div>
-      
-        <!-- Back of card (visible on hover) -->
-        <div class="card-face card-back">
-          <h1 class="main-text">Hello</h1>
-          <div class="translation-text">Greeting used in Spanish</div>
+  <div class="app-container">
+    <!-- SINGLE CARD -->
+    <div id="card-container">
+      <div class="card-scene">
+        <div class="card" id="card">
+          <div class="card-face card-front">
+            <h1 class="main-text" id="front-text"></h1>
+            <div class="answer-box">Flip!</div>
+          </div>
+          <div class="card-face card-back">
+            <h1 class="main-text" id="back-text"></h1>
+            <div class="answer-box">Back</div>
+          </div>
         </div>
       </div>
     </div>
 
+    <div class="controls-container">
+      <button class="btn-prev">PREV</button>
+      <button class="btn-next" id="next-btn">NEXT</button>
+    </div>
   </div>
-
-  <div class="controls-container">
-    <!-- E. Navigation Previous -->
-    <button class="btn-prev">&larr; PREV</button>
-
-    <!-- D. Progress Questions -->
-    
-
-    <!-- F. Navigation Next -->
-    <button class="btn-next">NEXT &rarr;</button>
-  </div>
-
 </div>
 
-<!-- JS for the flashcard to flip only when clicked, using "flipped" class -->
 <script>
-  const card = document.querySelector('.card');
+  // -----------------------
+  // DATA (can later come from Django)
+  // -----------------------
+  const lessons = {
+    1: [
+      { front: "Hola", back: "Hello" },
+      { front: "Gracias", back: "Thanks" },
+      { front: "Sí", back: "Yes" },
+      { front: "No", back: "No" }
+    ],
+    2: [
+      { front: "Uno", back: "One" },
+      { front: "Dos", back: "Two" },
+      { front: "Tres", back: "Three" },
+      { front: "Cuatro", back: "Four" }
+    ],
+    3: [
+      { front: "Rojo", back: "Red" },
+      { front: "Azul", back: "Blue" },
+      { front: "Verde", back: "Green" },
+      { front: "Gris", back: "Grey" }
+    ],
+    4: [
+      { front: "Perro", back: "Dog" },
+      { front: "Gato", back: "Cat" },
+      { front: "Agua", back: "Water" },
+      { front: "Comida", back: "Food" }
+    ]
+  };
 
-  card.addEventListener('click', () => {
-    card.classList.toggle('flipped');
+  // -----------------------
+  // STATE
+  // -----------------------
+  let currentLesson = 1;
+  let currentIndex = 0;
+
+  const lessonLinks = document.querySelectorAll('.lesson-link');
+  const cardEl = document.getElementById("card");
+
+  function updateNextButton() {
+    const nextBtn = document.getElementById("next-btn");
+    const lesson = lessons[currentLesson];
+
+    if (currentIndex === lesson.length - 1) {
+      if (lessons[currentLesson + 1]) {
+        nextBtn.textContent = "NEXT LESSON";
+      } else {
+        nextBtn.textContent = "GO TO GAME";
+      }
+    } else {
+      nextBtn.textContent = "NEXT";
+    }
+  }
+
+  function updatePrevButton() {
+    const prevBtn = document.querySelector('.btn-prev');
+
+    if (currentIndex === 0) {
+      if (currentLesson > 1) {
+        prevBtn.textContent = "PREV LESSON";
+      } else {
+        prevBtn.textContent = "PREV"; // first card of first lesson
+      }
+    } else {
+      prevBtn.textContent = "PREV";
+    }
+  }
+  
+  // -----------------------
+  // RENDER
+  // -----------------------
+  function renderCard() {
+    const lesson = lessons[currentLesson];
+    const card = lesson[currentIndex];
+
+    document.getElementById("front-text").textContent = card.front;
+    document.getElementById("back-text").textContent = card.back;
+
+    // reset flip
+    cardEl.classList.remove("flipped");
+
+    updateActiveTab();
+    updateNextButton();
+    updatePrevButton();
+  }
+
+  function updateActiveTab() {
+    lessonLinks.forEach(link => {
+      link.classList.toggle(
+        "active",
+        parseInt(link.dataset.target) === currentLesson
+      );
+    });
+  }
+
+  // -----------------------
+  // FLIP (sideways)
+  // -----------------------
+  document.addEventListener('click', (e) => {
+    if (e.target.classList.contains('answer-box')) {
+      cardEl.classList.toggle('flipped');
+    }
   });
+
+  // -----------------------
+  // NEXT (card → lesson)
+  // -----------------------
+  document.querySelector('.btn-next').addEventListener('click', () => {
+    const lesson = lessons[currentLesson];
+
+    // Case 1: Not last card → flip to next card
+    if (currentIndex < lesson.length - 1) {
+      cardEl.classList.add("flip-up");
+
+      // Wait for animation to finish
+      setTimeout(() => {
+        currentIndex++;
+        cardEl.classList.remove("flip-up");
+        renderCard();
+      }, 400); // match CSS animation duration
+
+      return;
+    }
+
+    // Case 2: Last card, but more lessons → next lesson
+    if (lessons[currentLesson + 1]) {
+      currentLesson++;
+      currentIndex = 0;
+      renderCard(); // no flip animation
+      return;
+    }
+
+    // Case 3: Last card of last lesson → game page
+    window.location.href = "/game/";
+  });
+
+  // -----------------------
+  // PREV
+  // -----------------------
+  document.querySelector('.btn-prev').addEventListener('click', () => {
+    const lesson = lessons[currentLesson];
+
+    // Case 1: Not first card → flip to previous card
+    if (currentIndex > 0) {
+      cardEl.classList.add("flip-down"); // new animation for prev
+
+      setTimeout(() => {
+        currentIndex--;
+        cardEl.classList.remove("flip-down");
+        renderCard();
+      }, 400);
+
+      return;
+    }
+
+    // Case 2: First card but previous lesson exists → jump to last card of previous lesson
+    if (currentLesson > 1) {
+      currentLesson--;
+      currentIndex = lessons[currentLesson].length - 1;
+      renderCard(); // no flip animation, separate deck
+      return;
+    }
+
+    // Case 3: First card of first lesson → do nothing (or optionally disable)
+  });
+
+  // -----------------------
+  // LESSON SWITCH
+  // -----------------------
+  lessonLinks.forEach(link => {
+    link.addEventListener('click', () => {
+      currentLesson = parseInt(link.dataset.target);
+      currentIndex = 0;
+      renderCard();
+    });
+  });
+
+  // -----------------------
+  // INIT
+  // -----------------------
+  renderCard();
 </script>
 
 {% endblock %}
