@@ -1,0 +1,236 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}GAME{% endblock %}
+
+{% block content %}
+
+<title>Play Game</title>
+
+  <!-- phaser canvas!! --> 
+<div id="game"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/phaser@3/dist/phaser.min.js"></script>
+
+<script src="{% static 'js/game.js' %}"></script>
+
+<div id="question-overlay" style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 20px; border: 4px solid #5A9E3A; z-index: 100; text-align: center; font-family: sans-serif;">
+    <h2 id="question-text"></h2>
+
+    <p id="topic-line" class="answer-list"></p>
+
+    <div id="choices-container"></div>
+
+    <div id="feedback-box"></div>
+
+    <div class="controls">
+      <button class="main-btn" onclick="submitSelectedAnswer()">Submit</button>
+      <button class="secondary-btn" onclick="resumeGame()">Resume</button>
+    </div>
+    
+</div>
+
+<style>
+
+.game-wrapper{
+    max-width: 850px;
+    margin: 40px auto;
+    background: white;
+    padding: 32px;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+}
+
+.game-title{
+    text-align: center;
+    color: #145c14;
+    font-size: 42px;
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
+.game-subtitle{
+    text-align: center;
+    color: #145c14;
+    font-size: 20px;
+    margin-bottom: 28px;
+}
+
+/* =========================================================
+   STATS BOX
+   ---------------------------------------------------------
+   Shows the player's current progress.
+   ========================================================= */
+.stats-box{
+    background: #f7f7f7;
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 24px;
+    border: 1px solid #e3e3e3;
+}
+
+.stats-box p{
+    margin: 8px 0;
+    font-size: 18px;
+    color: #222;
+}
+
+/* =========================================================
+   FEEDBACK BOXES
+   ---------------------------------------------------------
+   Used after an answer is submitted.
+   ========================================================= */
+.feedback-box{
+    margin-bottom: 20px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 18px;
+}
+
+.feedback-correct{
+    background: #e7f7e7;
+    color: #145c14;
+}
+
+.feedback-wrong{
+    background: #ffeaea;
+    color: #8a1f1f;
+}
+
+.feedback-info{
+    background: #eef4ff;
+    color: #234;
+}
+
+/* =========================================================
+   QUESTION AREA
+   ========================================================= */
+.question-box h2{
+    font-size: 30px;
+    color: #222;
+    margin-bottom: 10px;
+    text-align: center;
+}
+
+.topic-line{
+    text-align: center;
+    color: #666;
+    font-size: 16px;
+    margin-bottom: 20px;
+}
+
+/* =========================================================
+   ANSWER OPTIONS
+   ---------------------------------------------------------
+   Each label wraps a radio input and answer text so the user
+   can click the full row.
+   ========================================================= */
+.answer-list{
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.answer-option{
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 15px 16px;
+    border: 1px solid #d8d8d8;
+    border-radius: 12px;
+    background: #fafafa;
+    cursor: pointer;
+    font-size: 18px;
+}
+
+.answer-option input{
+    margin-right: 10px;
+}
+
+/* =========================================================
+   BUTTONS
+   ========================================================= */
+.controls{
+    margin-top: 24px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.main-btn{
+    background: #7ea8f8;
+    color: white;
+    border: none;
+    padding: 11px 20px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.secondary-btn{
+    background: #d9d9d9;
+    color: #222;
+    border: none;
+    padding: 11px 20px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+/* =========================================================
+   EXPLANATION BOX
+   ---------------------------------------------------------
+   Shows a teaching note after the user submits an answer.
+   ========================================================= */
+.explanation-box{
+    margin-top: 20px;
+    background: #faf9ef;
+    border: 1px solid #ece5b2;
+    border-radius: 10px;
+    padding: 14px 16px;
+    color: #333;
+}
+
+.note-line{
+    margin-top: 20px;
+    color: #666;
+    font-size: 16px;
+    text-align: center;
+}
+
+/* =========================================================
+   MOBILE STYLING
+   ========================================================= */
+@media (max-width: 768px){
+    .game-wrapper{
+        padding: 22px;
+    }
+
+    .game-title{
+        font-size: 34px;
+    }
+
+    .game-subtitle{
+        font-size: 18px;
+    }
+
+    .question-box h2{
+        font-size: 24px;
+    }
+
+    .answer-option{
+        font-size: 16px;
+    }
+
+    .stats-box p{
+        font-size: 16px;
+    }
+}
+</style>
+
+
+{% endblock %}
