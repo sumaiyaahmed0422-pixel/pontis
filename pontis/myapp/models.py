@@ -30,11 +30,66 @@ class UserProfile(models.Model):
 
     def __str__(self):
         return self.user.username
+    
+
+class Language(models.Model):
+    title = models.CharField(max_length=100)
+
+    def __str__(self):
+        return self.title
+    
+
+class Module(models.Model):
+    title = models.CharField(max_length=100)
+    language = models.ForeignKey(Language, on_delete=models.CASCADE, related_name="modules")
+    order = models.PositiveIntegerField()
+
+    class Meta:
+        unique_together = ("language", "order")
+        ordering = ["order"]
+
+    def __str__(self):
+        return self.title
+    
+
+class Lesson(models.Model):
+    title = models.CharField(max_length=100)
+    module = models.ForeignKey(Module, on_delete=models.CASCADE, related_name="lessons")
+    order = models.PositiveIntegerField()
+
+    class Meta:
+        unique_together = ("module", "order")
+        ordering = ["order"]
+
+    def __str__(self):
+        return self.title
+    
+
+class Flashcard(models.Model):
+    lesson = models.ForeignKey(Lesson, on_delete=models.CASCADE, related_name="flashcards")
+    order = models.PositiveIntegerField()
+
+    front = models.TextField()
+    back = models.TextField()
+
+    explanation = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["order"]
+        unique_together = ("lesson", "order")
+
+    def __str__(self):
+        return f"{self.lesson} - Card {self.order}"
+    
+    def save(self, *args, **kwargs):
+        if not self.explanation:
+            self.explanation = f"{self.front} means {self.back}"
+        super().save(*args, **kwargs)
 
 
 class UserLanguageProgress(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
-    language = models.CharField(max_length=50)
+    language = models.ForeignKey(Language, on_delete=models.CASCADE)
     
     # LP is tracked per language
     lp = models.IntegerField(default=0)

@@ -15,7 +15,7 @@ body {
 }
 
 /* Full-Width Header Bars */
-.main-lessons-bar, .category-bar, .sub-lesson-nav {
+.main-lessons-bar, .category-bar, .module-nav, .sub-lesson-nav {
   left: 50%;
   right: 50%;
   margin-left: -50vw;
@@ -40,7 +40,7 @@ body {
   background-color: #fcfbf5;
 }
 
-.spanish-btn {
+.language-btn {
   display: inline-block;
   font-family: 'Courier New', Courier, monospace;
   font-size: clamp(1rem, 1.5vw, 2rem);
@@ -53,7 +53,7 @@ body {
   text-transform: none;
 }
 
-.sub-lesson-nav {
+.module-nav, .sub-lesson-nav {
   display: flex;
   justify-content: center;
   gap: clamp(0.5rem, 1.5vw, 2rem);
@@ -61,7 +61,7 @@ body {
   background-color: #e0e0e0;
 }
 
-.lesson-link {
+.module-link, .lesson-link {
   background: none;
   border: 0.2rem solid transparent;
   padding: clamp(0.3rem, 0.8vw, 0.6rem) clamp(0.5rem, 1.5vw, 1rem);
@@ -74,10 +74,41 @@ body {
   border-radius: 50px;
 }
 
-.lesson-link.active {
+.module-link.active, .lesson-link.active {
   background-color: #6a93c7;
   color: white;
   border: 0.2rem solid #222;
+}
+
+.progress-wrapper {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.progress-bar {
+  width: clamp(200px, 60vw, 600px);
+  height: 10px;
+  border: 0.2rem solid #222;
+  background-color: #fcfbf5;
+  position: relative;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background-color: #6a93c7;
+  transition: width 0.3s ease;
+}
+
+.progress-text {
+  font-family: 'Courier New', monospace;
+  font-weight: bold;
+  margin-top: 0.3rem;
 }
 
 /* Cards */

@@ -11,14 +11,36 @@
   </div>
   
   <div class="category-bar">
-    <div class="spanish-btn">Spanish</div>
+    <div class="language-btn">{{ language.title }}</div>
+  </div>
+
+  <div class="module-nav">
+    {% for module in modules %}
+      <button class="module-link" data-module="{{ forloop.counter0 }}">
+        {{ module.title }}
+      </button>
+    {% endfor %}
   </div>
 
   <div class="sub-lesson-nav">
-    <button class="lesson-link active" data-target="1">Lesson 1 🌶️</button>
-    <button class="lesson-link" data-target="2">Lesson 2 🌶️🌶️</button>
-    <button class="lesson-link" data-target="3">Lesson 3 🌶️🌶️🌶️</button>
-    <button class="lesson-link" data-target="4">Lesson 4 🔥</button>
+    {% for module in modules %}
+      {% for lesson in module.lessons.all %}
+        <button 
+          class="lesson-link {% if forloop.parentloop.first and forloop.first %}active{% endif %}"
+          data-module="{{ forloop.parentloop.counter0 }}"
+          data-lesson="{{ forloop.counter0 }}"        
+        >
+          {{ lesson.title }}
+        </button>
+      {% endfor %}
+    {% endfor %}
+  </div>
+
+  <div class="progress-wrapper">
+    <div class="progress-bar">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+    <div class="progress-text" id="progress-text"></div>
   </div>
 
   <div class="app-container">
@@ -47,102 +69,117 @@
 
 <script>
   // -----------------------
-  // DATA (can later come from Django)
+  // DATA FROM DJANGO
   // -----------------------
-  const lessons = {
-    1: [
-      { front: "Hola", back: "Hello" },
-      { front: "Gracias", back: "Thanks" },
-      { front: "Sí", back: "Yes" },
-      { front: "No", back: "No" }
-    ],
-    2: [
-      { front: "Uno", back: "One" },
-      { front: "Dos", back: "Two" },
-      { front: "Tres", back: "Three" },
-      { front: "Cuatro", back: "Four" }
-    ],
-    3: [
-      { front: "Rojo", back: "Red" },
-      { front: "Azul", back: "Blue" },
-      { front: "Verde", back: "Green" },
-      { front: "Gris", back: "Grey" }
-    ],
-    4: [
-      { front: "Perro", back: "Dog" },
-      { front: "Gato", back: "Cat" },
-      { front: "Agua", back: "Water" },
-      { front: "Comida", back: "Food" }
-    ]
-  };
+  const lessons = {{ lessons_json|safe }};
 
   // -----------------------
-  // STATE
+  // STATE (from URL)
   // -----------------------
-  let currentLesson = 1;
-  let currentIndex = 0;
+  const urlParams = new URLSearchParams(window.location.search);
+
+  let currentModule = parseInt(urlParams.get("module")) || 0;
+  let currentLesson = parseInt(urlParams.get("lesson")) || 0;
+  let currentIndex = parseInt(urlParams.get("card")) || 0;
 
   const lessonLinks = document.querySelectorAll('.lesson-link');
+  const moduleLinks = document.querySelectorAll('.module-link');
   const cardEl = document.getElementById("card");
 
-  function updateNextButton() {
-    const nextBtn = document.getElementById("next-btn");
-    const lesson = lessons[currentLesson];
+  // -----------------------
+  // SAFETY (prevent crashes)
+  // -----------------------
+  function clampState() {
+    if (!lessons[currentModule]) currentModule = 0;
 
-    if (currentIndex === lesson.length - 1) {
-      if (lessons[currentLesson + 1]) {
-        nextBtn.textContent = "NEXT LESSON";
-      } else {
-        nextBtn.textContent = "GO TO GAME";
-      }
-    } else {
-      nextBtn.textContent = "NEXT";
+    if (!lessons[currentModule].lessons[currentLesson]) {
+      currentLesson = 0;
     }
+
+    const cards = lessons[currentModule].lessons[currentLesson].flashcards;
+
+    if (!cards[currentIndex]) currentIndex = 0;
   }
 
-  function updatePrevButton() {
-    const prevBtn = document.querySelector('.btn-prev');
+  // -----------------------
+  // URL SYNC
+  // -----------------------
+  function updateURL() {
+    const params = new URLSearchParams();
+    params.set("module", currentModule);
+    params.set("lesson", currentLesson);
+    params.set("card", currentIndex);
 
-    if (currentIndex === 0) {
-      if (currentLesson > 1) {
-        prevBtn.textContent = "PREV LESSON";
-      } else {
-        prevBtn.textContent = "PREV"; // first card of first lesson
-      }
-    } else {
-      prevBtn.textContent = "PREV";
-    }
+    const newUrl = `${window.location.pathname}?${params.toString()}`;
+    window.history.replaceState({}, "", newUrl);
   }
-  
+
+  function updateProgress() {
+    const lesson = lessons[currentModule].lessons[currentLesson];
+    const total = lesson.flashcards.length;
+
+    const current = Math.min(currentIndex + 1, total);
+    const percent = total === 0 ? 0 : (current / total) * 100;
+
+    document.getElementById("progress-fill").style.width = `${percent}%`;
+
+    document.getElementById("progress-text").textContent =
+      total === 0 ? "No cards" : `${current} / ${total}`;
+  }
+
   // -----------------------
   // RENDER
   // -----------------------
   function renderCard() {
-    const lesson = lessons[currentLesson];
-    const card = lesson[currentIndex];
+    clampState();
+
+    const lesson = lessons[currentModule].lessons[currentLesson];
+
+    if (!lesson.flashcards.length) {
+      document.getElementById("front-text").textContent = "No cards";
+      document.getElementById("back-text").textContent = "";
+      return;
+    }
+
+    const card = lesson.flashcards[currentIndex];
 
     document.getElementById("front-text").textContent = card.front;
     document.getElementById("back-text").textContent = card.back;
 
-    // reset flip
     cardEl.classList.remove("flipped");
 
     updateActiveTab();
-    updateNextButton();
-    updatePrevButton();
+    updateURL();
+    updateProgress();
   }
 
+  // -----------------------
+  // ACTIVE STATES
+  // -----------------------
   function updateActiveTab() {
+    moduleLinks.forEach(btn => {
+      btn.classList.toggle(
+        "active",
+        parseInt(btn.dataset.module) === currentModule
+      );
+    });
+    
     lessonLinks.forEach(link => {
+      const m = parseInt(link.dataset.module);
+      const l = parseInt(link.dataset.lesson);
+      
+      link.style.display = (m === currentModule) ? "inline-block" : "none";
+
+      
       link.classList.toggle(
         "active",
-        parseInt(link.dataset.target) === currentLesson
+        m === currentModule && l === currentLesson
       );
     });
   }
 
   // -----------------------
-  // FLIP (sideways)
+  // FLIP
   // -----------------------
   document.addEventListener('click', (e) => {
     if (e.target.classList.contains('answer-box')) {
@@ -151,46 +188,52 @@
   });
 
   // -----------------------
-  // NEXT (card → lesson)
+  // NEXT BUTTON
   // -----------------------
   document.querySelector('.btn-next').addEventListener('click', () => {
-    const lesson = lessons[currentLesson];
+    const lesson = lessons[currentModule].lessons[currentLesson];
 
-    // Case 1: Not last card → flip to next card
-    if (currentIndex < lesson.length - 1) {
+    // next card
+    if (currentIndex < lesson.flashcards.length - 1) {
       cardEl.classList.add("flip-up");
 
-      // Wait for animation to finish
       setTimeout(() => {
         currentIndex++;
         cardEl.classList.remove("flip-up");
         renderCard();
-      }, 400); // match CSS animation duration
+      }, 400);
 
       return;
     }
 
-    // Case 2: Last card, but more lessons → next lesson
-    if (lessons[currentLesson + 1]) {
+    // next lesson
+    if (lessons[currentModule].lessons[currentLesson + 1]) {
       currentLesson++;
       currentIndex = 0;
-      renderCard(); // no flip animation
+      renderCard();
       return;
     }
 
-    // Case 3: Last card of last lesson → game page
+    // next module
+    if (lessons[currentModule + 1]) {
+      currentModule++;
+      currentLesson = 0;
+      currentIndex = 0;
+      renderCard();
+      return;
+    }
+
+    // end
     window.location.href = "/game/";
   });
 
   // -----------------------
-  // PREV
+  // PREV BUTTON
   // -----------------------
   document.querySelector('.btn-prev').addEventListener('click', () => {
-    const lesson = lessons[currentLesson];
-
-    // Case 1: Not first card → flip to previous card
+    // previous card
     if (currentIndex > 0) {
-      cardEl.classList.add("flip-down"); // new animation for prev
+      cardEl.classList.add("flip-down");
 
       setTimeout(() => {
         currentIndex--;
@@ -201,24 +244,48 @@
       return;
     }
 
-    // Case 2: First card but previous lesson exists → jump to last card of previous lesson
-    if (currentLesson > 1) {
+    // previous lesson
+    if (currentLesson > 0) {
       currentLesson--;
-      currentIndex = lessons[currentLesson].length - 1;
-      renderCard(); // no flip animation, separate deck
+      currentIndex = lessons[currentModule].lessons[currentLesson].flashcards.length - 1;
+      renderCard();
       return;
     }
 
-    // Case 3: First card of first lesson → do nothing (or optionally disable)
+    // previous module
+    if (currentModule > 0) {
+      currentModule--;
+      currentLesson = lessons[currentModule].lessons.length - 1;
+      currentIndex = lessons[currentModule].lessons[currentLesson].flashcards.length - 1;
+      renderCard();
+    }
   });
 
   // -----------------------
-  // LESSON SWITCH
+  // LESSON CLICK
   // -----------------------
   lessonLinks.forEach(link => {
     link.addEventListener('click', () => {
-      currentLesson = parseInt(link.dataset.target);
+      const m = parseInt(link.dataset.module);
+      const l = parseInt(link.dataset.lesson);
+
+      currentModule = m;
+      currentLesson = l;
       currentIndex = 0;
+
+      renderCard();
+    });
+  });
+
+  // -----------------------
+  // MODULE CLICK
+  // -----------------------
+  moduleLinks.forEach(btn => {
+    btn.addEventListener('click', () => {
+      currentModule = parseInt(btn.dataset.module);
+      currentLesson = 0;
+      currentIndex = 0;
+
       renderCard();
     });
   });
