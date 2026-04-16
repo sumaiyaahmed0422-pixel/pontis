@@ -1,14 +1,19 @@
 from django.contrib.auth import logout as auth_logout
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
 from django.contrib.auth.models import User
 from django.http import JsonResponse
 from django.utils import timezone
 from django.db import transaction
-from ..models import UserProfile, UserLanguageProgress
-
-ALL_LANGUAGES = ["Spanish", "Portuguese", "Bengali"]
+import json
+from ..models import (
+    UserProfile,
+    UserLanguageProgress,
+    Language,
+    Module,
+    Lesson
+)
 
 STAGES = [
     {"name": "Egg", "lp_required": 0, "icon": "icons/egg.png"},
@@ -106,10 +111,54 @@ def collect_daily_bonus(request):
 
 @login_required
 def lessons(request):
-    active_lang = UserLanguageProgress.objects.filter(user=request.user, active=True).first()
+    active_lang = (
+        UserLanguageProgress.objects
+        .select_related("language")
+        .filter(user=request.user, active=True)
+        .first()
+    )
+
     if not active_lang:
         return redirect("select_language")
-    return render(request, "lessons.html")
+
+    language = active_lang.language
+    modules = (
+        Module.objects
+        .filter(language=language)
+        .prefetch_related("lessons__flashcards")
+        .order_by("order")
+    )
+
+    lessons_data = []
+
+    for module in modules:
+        module_data = {
+            "title": module.title,
+            "lessons": []
+        }
+
+        for lesson in module.lessons.all():
+            lesson_data = {
+                "title": lesson.title,
+                "flashcards": [
+                    {
+                        "front": fc.front,
+                        "back": fc.back
+                    }
+                    for fc in lesson.flashcards.all().order_by("order")
+                ]
+            }
+
+            module_data["lessons"].append(lesson_data)
+
+        lessons_data.append(module_data)
+
+    return render(request, "lessons.html", {
+        "language": language,
+        "modules": modules,
+        "lessons_json": json.dumps(lessons_data)
+    })
+
 
 
 @login_required
@@ -123,7 +172,10 @@ def game_page(request):
 @login_required
 def progress(request):
     profile, _ = UserProfile.objects.get_or_create(user=request.user)
-    active_lang = UserLanguageProgress.objects.filter(user=request.user, active=True).first()
+    active_lang = UserLanguageProgress.objects.select_related("language").filter(
+        user=request.user, 
+        active=True
+    ).first()
     langs = UserLanguageProgress.objects.filter(user=request.user)
 
     total_lp = active_lang.lp if active_lang else 0
@@ -156,13 +208,18 @@ def progress(request):
     # --------------------------
     # Language selection state
     # --------------------------
-    languages_status = {}
-    for lang in ALL_LANGUAGES:
-        progress = langs.filter(language=lang).first()
-        languages_status[lang] = {
-            "selected": progress.active if progress else False,
-            "unlocked": bool(progress)
+    languages = Language.objects.all()
+    user_langs = UserLanguageProgress.objects.filter(user=request.user)
+
+
+    lang_data = {}
+    for lang in languages:
+        prog = user_langs.filter(language=lang).first()
+        lang_data[lang.title] = {
+            "selected": prog.active if prog else False,
+            "unlocked": prog is not None
         }
+
 
     context = {
         "total_lp": total_lp,
@@ -173,7 +230,7 @@ def progress(request):
         "blueprints": profile.blueprints,
 
         "active_language": active_language_name,
-        "languages": languages_status,
+        "languages": lang_data,
 
         "stage_name": current_stage["name"],
         "stage_icon": current_stage["icon"],
@@ -216,62 +273,52 @@ def play_game(request):
 @login_required
 def select_language(request):
     profile, _ = UserProfile.objects.get_or_create(user=request.user)
-    langs = UserLanguageProgress.objects.filter(user=request.user)
 
-    languages_status = {}
-    for lang in ALL_LANGUAGES:
-        progress = langs.filter(language=lang).first()
-        if progress:
-            languages_status[lang] = {
-                "selected": progress.active,
-                "unlocked": True
-            }
-        else:
-            languages_status[lang] = {
-                "selected": False,
-                "unlocked": False
-            }
+    languages = Language.objects.all()
+    user_langs = UserLanguageProgress.objects.filter(user=request.user)
+
+    data = {}
+    for lang in languages:
+        prog = user_langs.filter(language=lang).first()
+        data[lang.title] = {
+            "selected": prog.active if prog else False,
+            "unlocked": prog is not None
+        }
 
     return render(request, "select_language.html", {
         "profile": profile,
-        "languages": languages_status,
+        "languages": data,
     })
 
 
+@require_POST
+@login_required
 def unlock_language(request):
     lang_name = request.POST.get("language")
 
-    if lang_name not in ALL_LANGUAGES:
-        return JsonResponse({"success": False, "error": "Invalid language"})
-
-    profile, _ = UserProfile.objects.get_or_create(user=request.user)
+    language = get_object_or_404(Language, title=lang_name)
+    profile = request.user.userprofile
 
     with transaction.atomic():
-        # Already unlocked?
-        if UserLanguageProgress.objects.filter(
-            user=request.user, language=lang_name
-        ).exists():
-            return JsonResponse({"success": False, "error": "Language already unlocked"})
+        if UserLanguageProgress.objects.filter(user=request.user, language=language).exists():
+            return JsonResponse({"success": False, "error": "Already unlocked"})
 
-        # Check blueprints
         if profile.blueprints < 1:
             return JsonResponse({"success": False, "error": "Not enough blueprints"})
 
-        # Deduct blueprint
         profile.blueprints -= 1
         profile.save()
 
-        # Unlock language (inactive by default)
         UserLanguageProgress.objects.create(
             user=request.user,
-            language=lang_name,
+            language=language,
             active=False,
             lp=0
         )
 
     return JsonResponse({
         "success": True,
-        "unlocked": lang_name,
+        "unlocked": language.title,
         "blueprints": profile.blueprints
     })
 
@@ -283,16 +330,16 @@ def set_language(request):
         return JsonResponse({"success": False, "error": "Invalid request method"})
 
     lang_name = request.POST.get("language")
-    if lang_name not in ALL_LANGUAGES:
-        return JsonResponse({"success": False, "error": "Invalid language"})
 
-    profile, _ = UserProfile.objects.get_or_create(user=request.user)
+
+    language = get_object_or_404(Language, title=lang_name)
+    profile = request.user.userprofile
 
     with transaction.atomic():
         try:
             lang_progress = UserLanguageProgress.objects.get(
                 user=request.user,
-                language=lang_name
+                language=language
             )
         except UserLanguageProgress.DoesNotExist:
             return JsonResponse({"success": False, "error": "Language not unlocked"})
@@ -336,9 +383,9 @@ def set_language(request):
     
     return JsonResponse({
         "success": True,
-        "message": f"{lang_name} selected",
+        "message": f"{language.title} selected",
         "new_user_bonus": first_language_ever,
-        "language": lang_name,
+        "language": language.title,
         "lp": lang_progress.lp,
         "stage_name": current_stage["name"],
         "stage_icon": current_stage["icon"],
@@ -358,7 +405,7 @@ def add_lp(request):
     lang_name = request.POST.get("language")
     lp_to_add = int(request.POST.get("lp", 0))
 
-    lang_progress = UserLanguageProgress.objects.filter(user=request.user, language=lang_name).first()
+    lang_progress = UserLanguageProgress.objects.filter(user=request.user, title=lang_name).first()
     if not lang_progress:
         return JsonResponse({"success": False, "error": "Language not found"})
 
