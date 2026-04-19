@@ -224,7 +224,9 @@
     }
 
     // end
-    window.location.href = "/game/";
+const lesson = lessons[currentModule].lessons[currentLesson];
+const lessonTitle = encodeURIComponent(lesson.title);
+window.location.href = `/game/?lesson=${lessonTitle}`;
   });
 
   // -----------------------

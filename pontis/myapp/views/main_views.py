@@ -2,17 +2,18 @@ from django.contrib.auth import logout as auth_logout
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
-from django.contrib.auth.models import User
 from django.http import JsonResponse
 from django.utils import timezone
 from django.db import transaction
 import json
+
+from ..services import ensure_spanish_seed_data
 from ..models import (
     UserProfile,
     UserLanguageProgress,
     Language,
     Module,
-    Lesson
+    Lesson,
 )
 
 STAGES = [
@@ -22,22 +23,22 @@ STAGES = [
     {"name": "Butterfly", "lp_required": 10000, "icon": "icons/butterfly.png"},
 ]
 
+
 @login_required
 def home(request):
     profile, _ = UserProfile.objects.get_or_create(user=request.user)
     today = timezone.now().date()
-    
-    #Determine which modals to show
+
     new_user_popup = profile.is_new_user
     daily_bonus_available = profile.last_login_date != today
     daily_bonus_amount = 0
 
     if daily_bonus_available:
-        #Calculate daily bonus to display
         if profile.last_login_date == today - timezone.timedelta(days=1):
             streak_count = profile.streak_count + 1
         else:
             streak_count = 1
+
         daily_bonus_amount = 7 if streak_count % 7 == 0 else 1
 
     return render(request, "home.html", {
@@ -50,21 +51,20 @@ def home(request):
 
 @login_required
 def collect_welcome_bonus(request):
-    """Called when user clicks 'collect' on welcome popup"""
     if request.method != "POST":
         return JsonResponse({"success": False, "error": "Invalid request method"})
 
     profile = request.user.userprofile
+
     if not profile.is_new_user:
         return JsonResponse({"success": False, "error": "Already collected"})
 
-    #Granted reward
     profile.blueprints += 2
     profile.is_new_user = False
     profile.save()
 
     return JsonResponse({
-        "success": True, 
+        "success": True,
         "blueprints": profile.blueprints
     })
 
@@ -77,26 +77,16 @@ def collect_daily_bonus(request):
     profile = request.user.userprofile
     today = timezone.now().date()
 
-    # Prevent double-claim
     if profile.last_login_date == today:
         return JsonResponse({"success": False, "error": "Already collected today"})
 
-    # --------------------------
-    # Update streak
-    # --------------------------
     if profile.last_login_date == today - timezone.timedelta(days=1):
         profile.streak_count += 1
     else:
         profile.streak_count = 1
 
-    # --------------------------
-    # Calculate reward
-    # --------------------------
     bonus = 7 if profile.streak_count % 7 == 0 else 1
 
-    # --------------------------
-    # Apply reward
-    # --------------------------
     profile.lumber += bonus
     profile.last_login_date = today
     profile.save()
@@ -111,6 +101,8 @@ def collect_daily_bonus(request):
 
 @login_required
 def lessons(request):
+    ensure_spanish_seed_data()
+
     active_lang = (
         UserLanguageProgress.objects
         .select_related("language")
@@ -122,6 +114,7 @@ def lessons(request):
         return redirect("select_language")
 
     language = active_lang.language
+
     modules = (
         Module.objects
         .filter(language=language)
@@ -148,7 +141,6 @@ def lessons(request):
                     for fc in lesson.flashcards.all().order_by("order")
                 ]
             }
-
             module_data["lessons"].append(lesson_data)
 
         lessons_data.append(module_data)
@@ -160,30 +152,36 @@ def lessons(request):
     })
 
 
-
 @login_required
 def game_page(request):
-    active_lang = UserLanguageProgress.objects.filter(user=request.user, active=True).first()
+    ensure_spanish_seed_data()
+
+    active_lang = (
+        UserLanguageProgress.objects
+        .filter(user=request.user, active=True)
+        .first()
+    )
+
     if not active_lang:
         return redirect("select_language")
+
     return render(request, "game.html")
 
 
 @login_required
 def progress(request):
     profile, _ = UserProfile.objects.get_or_create(user=request.user)
-    active_lang = UserLanguageProgress.objects.select_related("language").filter(
-        user=request.user, 
-        active=True
-    ).first()
-    langs = UserLanguageProgress.objects.filter(user=request.user)
+
+    active_lang = (
+        UserLanguageProgress.objects
+        .select_related("language")
+        .filter(user=request.user, active=True)
+        .first()
+    )
 
     total_lp = active_lang.lp if active_lang else 0
     active_language_name = active_lang.language if active_lang else "None"
 
-    # --------------------------
-    # Determine current + next stage
-    # --------------------------
     current_stage = STAGES[0]
     next_stage = None
 
@@ -193,24 +191,18 @@ def progress(request):
             if i + 1 < len(STAGES):
                 next_stage = STAGES[i + 1]
 
-    # If max stage reached
     if not next_stage:
         next_stage_lp = current_stage["lp_required"]
         progress_percent = 100
     else:
         next_stage_lp = next_stage["lp_required"]
         prev_lp = current_stage["lp_required"]
-
         progress_percent = (
             (total_lp - prev_lp) / (next_stage_lp - prev_lp)
         ) * 100
 
-    # --------------------------
-    # Language selection state
-    # --------------------------
     languages = Language.objects.all()
     user_langs = UserLanguageProgress.objects.filter(user=request.user)
-
 
     lang_data = {}
     for lang in languages:
@@ -220,27 +212,22 @@ def progress(request):
             "unlocked": prog is not None
         }
 
-
     context = {
         "total_lp": total_lp,
         "next_stage_lp": next_stage_lp,
         "progress_percent": progress_percent,
-
         "lumber": profile.lumber,
         "blueprints": profile.blueprints,
-
         "active_language": active_language_name,
         "languages": lang_data,
-
         "stage_name": current_stage["name"],
         "stage_icon": current_stage["icon"],
-
         "next_stage_name": next_stage["name"] if next_stage else "MAX",
-
-        "stages": STAGES,  # for evolution table
+        "stages": STAGES,
     }
 
     return render(request, "progress.html", context)
+
 
 @login_required
 def settings(request):
@@ -252,13 +239,15 @@ def settings(request):
         auth_logout(request)
         user.delete()
         return redirect("/signup/")
-    
+
     context = {
         "username": request.user.username,
         "streak": profile.streak_count,
         "current_date": today,
     }
+
     return render(request, "settings.html", context)
+
 
 @login_required
 def practice_question(request):
@@ -272,6 +261,8 @@ def play_game(request):
 
 @login_required
 def select_language(request):
+    ensure_spanish_seed_data()
+
     profile, _ = UserProfile.objects.get_or_create(user=request.user)
 
     languages = Language.objects.all()
@@ -325,13 +316,10 @@ def unlock_language(request):
 
 @login_required
 def set_language(request):
-    """Called when user selects a language from the dropdown"""
     if request.method != "POST":
         return JsonResponse({"success": False, "error": "Invalid request method"})
 
     lang_name = request.POST.get("language")
-
-
     language = get_object_or_404(Language, title=lang_name)
     profile = request.user.userprofile
 
@@ -344,28 +332,25 @@ def set_language(request):
         except UserLanguageProgress.DoesNotExist:
             return JsonResponse({"success": False, "error": "Language not unlocked"})
 
-        
-        # Check if user has any language ever ACTIVE
-        first_language_ever = not UserLanguageProgress.objects.filter(user=request.user, active=True).exists()
-        
-        # Give bonus ONLY once
+        first_language_ever = not UserLanguageProgress.objects.filter(
+            user=request.user,
+            active=True
+        ).exists()
+
         if first_language_ever:
             lang_progress.lp += 500
 
-        # Deactivate other languages
-        UserLanguageProgress.objects.filter(user=request.user).exclude(id=lang_progress.id).update(active=False)
-        
-        #Activate this one
+        UserLanguageProgress.objects.filter(user=request.user).exclude(
+            id=lang_progress.id
+        ).update(active=False)
+
         lang_progress.active = True
         lang_progress.save()
 
-    # --------------------------
-    # Determine stage and progress
-    # --------------------------
     total_lp = lang_progress.lp
     current_stage = STAGES[0]
     next_stage = None
-    
+
     for i, stage in enumerate(STAGES):
         if total_lp >= stage["lp_required"]:
             current_stage = stage
@@ -378,9 +363,10 @@ def set_language(request):
     else:
         next_stage_lp = next_stage["lp_required"]
         prev_lp = current_stage["lp_required"]
-        progress_percent = (total_lp - prev_lp) / (next_stage_lp - prev_lp) * 100
+        progress_percent = (
+            (total_lp - prev_lp) / (next_stage_lp - prev_lp)
+        ) * 100
 
-    
     return JsonResponse({
         "success": True,
         "message": f"{language.title} selected",
@@ -398,14 +384,17 @@ def set_language(request):
 
 @login_required
 def add_lp(request):
-    """Add LP to user's active language"""
     if request.method != "POST":
         return JsonResponse({"success": False, "error": "Invalid request method"})
 
     lang_name = request.POST.get("language")
     lp_to_add = int(request.POST.get("lp", 0))
 
-    lang_progress = UserLanguageProgress.objects.filter(user=request.user, title=lang_name).first()
+    lang_progress = UserLanguageProgress.objects.filter(
+        user=request.user,
+        language__title=lang_name
+    ).first()
+
     if not lang_progress:
         return JsonResponse({"success": False, "error": "Language not found"})
 
@@ -415,7 +404,7 @@ def add_lp(request):
     profile = request.user.userprofile
 
     return JsonResponse({
-        "success": True, 
+        "success": True,
         "lp": lang_progress.lp,
         "lumber": profile.lumber,
         "blueprints": profile.blueprints
@@ -436,12 +425,12 @@ def store(request):
 @login_required
 def buy_blueprint(request):
     profile = request.user.userprofile
-    PRICE = 50
+    price = 50
 
-    if profile.lumber < PRICE:
+    if profile.lumber < price:
         return JsonResponse({"success": False, "error": "Not enough lumber."})
 
-    profile.lumber -= PRICE
+    profile.lumber -= price
     profile.blueprints += 1
     profile.save()
 

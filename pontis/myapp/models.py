@@ -1,103 +1,71 @@
-# Create your models here.
-
 from django.contrib.auth.models import User
 from django.db import models
+from django.utils.text import slugify
 
+
+# =========================
+# USER PROFILE
+# =========================
 class UserProfile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
-    
-    # Global resources
+
     lumber = models.IntegerField(default=0)
     blueprints = models.IntegerField(default=0)
-    
-    # Daily login / streak
+
     streak_count = models.IntegerField(default=0)
     last_login_date = models.DateField(null=True, blank=True)
-    
-    # First-time reward flag
+
     is_new_user = models.BooleanField(default=True)
 
     @property
     def get_active_lp(self):
-        from .models import UserLanguageProgress  # avoid circular import
-
         active = UserLanguageProgress.objects.filter(
             user=self.user,
             active=True
-        ).first()
+        ).select_related("language").first()
 
         return active.lp if active else 0
 
     def __str__(self):
         return self.user.username
-    
 
+
+# =========================
+# LANGUAGE
+# =========================
 class Language(models.Model):
-    title = models.CharField(max_length=100)
+    title = models.CharField(max_length=100, unique=True)
+    slug = models.SlugField(unique=True, blank=True, null=True)
+    is_active = models.BooleanField(default=True)
 
-    def __str__(self):
-        return self.title
-    
-
-class Module(models.Model):
-    title = models.CharField(max_length=100)
-    language = models.ForeignKey(Language, on_delete=models.CASCADE, related_name="modules")
-    order = models.PositiveIntegerField()
-
-    class Meta:
-        unique_together = ("language", "order")
-        ordering = ["order"]
-
-    def __str__(self):
-        return self.title
-    
-
-class Lesson(models.Model):
-    title = models.CharField(max_length=100)
-    module = models.ForeignKey(Module, on_delete=models.CASCADE, related_name="lessons")
-    order = models.PositiveIntegerField()
-
-    class Meta:
-        unique_together = ("module", "order")
-        ordering = ["order"]
-
-    def __str__(self):
-        return self.title
-    
-
-class Flashcard(models.Model):
-    lesson = models.ForeignKey(Lesson, on_delete=models.CASCADE, related_name="flashcards")
-    order = models.PositiveIntegerField()
-
-    front = models.TextField()
-    back = models.TextField()
-
-    explanation = models.TextField(blank=True)
-
-    class Meta:
-        ordering = ["order"]
-        unique_together = ("lesson", "order")
-
-    def __str__(self):
-        return f"{self.lesson} - Card {self.order}"
-    
     def save(self, *args, **kwargs):
-        if not self.explanation:
-            self.explanation = f"{self.front} means {self.back}"
+        if not self.slug and self.title:
+            base_slug = slugify(self.title)
+            slug = base_slug
+            counter = 1
+
+            while Language.objects.filter(slug=slug).exclude(pk=self.pk).exists():
+                slug = f"{base_slug}-{counter}"
+                counter += 1
+
+            self.slug = slug
+
         super().save(*args, **kwargs)
 
+    def __str__(self):
+        return self.title
 
+
+# =========================
+# USER LANGUAGE PROGRESS
+# =========================
 class UserLanguageProgress(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     language = models.ForeignKey(Language, on_delete=models.CASCADE)
-    
-    # LP is tracked per language
+
     lp = models.IntegerField(default=0)
-    
-    # Whether this is the currently active language
     active = models.BooleanField(default=False)
-    
-    # Track last accessed progress in the platform
+
     last_accessed_plank = models.CharField(max_length=100, blank=True, null=True)
     last_accessed_nail = models.CharField(max_length=100, blank=True, null=True)
     last_unlocked_arch = models.CharField(max_length=100, blank=True, null=True)
@@ -106,114 +74,108 @@ class UserLanguageProgress(models.Model):
 
     class Meta:
         unique_together = ("user", "language")
+        ordering = ["user", "language"]
 
     def __str__(self):
-        return f"{self.user.username} - {self.language}"
+        return f"{self.user.username} - {self.language.title}"
 
 
-# ============================================================
-# QUESTION MODEL
-# ------------------------------------------------------------
-# This model stores Spanish quiz questions for the game page.
-#
-# Each Question record represents one multiple-choice question.
-#
-# Every question has:
-# - a topic
-# - a difficulty level from 1 to 8
-# - the main prompt
-# - four possible answers
-# - one correct answer
-# - a short explanation
-#
-# TOPICS USED:
-# - numbers
-# - animals
-# - greetings
-# - places
-# - sentences
-#
-# DIFFICULTY SCALE:
-# - 1 = easiest
-# - 8 = hardest
-#
-# GAME USAGE:
-# The game page filters questions by difficulty and randomly
-# selects one active question at a time.
-# ============================================================
+# =========================
+# MODULE
+# =========================
+class Module(models.Model):
+    language = models.ForeignKey(
+        Language,
+        on_delete=models.CASCADE,
+        related_name="modules"
+    )
+    title = models.CharField(max_length=100)
+    description = models.TextField(blank=True)
+    order = models.PositiveIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["order", "id"]
+
+    def __str__(self):
+        return f"{self.language.title} - {self.title}"
+
+
+# =========================
+# LESSON
+# =========================
+class Lesson(models.Model):
+    module = models.ForeignKey(
+        Module,
+        on_delete=models.CASCADE,
+        related_name="lessons"
+    )
+    title = models.CharField(max_length=100)
+    summary = models.TextField(blank=True)
+    difficulty = models.PositiveSmallIntegerField(default=1)
+    order = models.PositiveIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["order", "id"]
+
+    def __str__(self):
+        return f"{self.module.title} - {self.title}"
+
+
+# =========================
+# FLASHCARD
+# =========================
+class Flashcard(models.Model):
+    lesson = models.ForeignKey(
+        Lesson,
+        on_delete=models.CASCADE,
+        related_name="flashcards"
+    )
+    front = models.CharField(max_length=255)
+    back = models.CharField(max_length=255)
+    order = models.PositiveIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["order", "id"]
+
+    def __str__(self):
+        return f"{self.lesson.title} - {self.front}"
+
+
+# =========================
+# QUESTION
+# =========================
 class Question(models.Model):
     TOPIC_CHOICES = [
         ("numbers", "Numbers"),
         ("animals", "Animals"),
-        ("greetings", "Greetings"),
         ("places", "Places"),
+        ("colors", "Colors"),
+        ("grocery", "Grocery List"),
+        ("relations", "Relations"),
+        ("career", "Career"),
+        ("greetings", "Greetings"),
+        ("proverbs", "Proverbs"),
         ("sentences", "Sentences"),
     ]
 
-    # --------------------------------------------------------
-    # topic
-    # --------------------------------------------------------
-    # Stores the category of the question.
-    # Example values:
-    # - numbers
-    # - animals
-    # - greetings
-    topic = models.CharField(max_length=20, choices=TOPIC_CHOICES)
-
-    # --------------------------------------------------------
-    # difficulty
-    # --------------------------------------------------------
-    # Stores the difficulty level of the question.
-    # Expected range is 1 through 8.
-    difficulty = models.PositiveSmallIntegerField()
-
-    # --------------------------------------------------------
-    # prompt
-    # --------------------------------------------------------
-    # The actual question text shown to the player.
+    topic = models.CharField(max_length=50, choices=TOPIC_CHOICES)
+    difficulty = models.PositiveSmallIntegerField(default=1)
     prompt = models.TextField()
 
-    # --------------------------------------------------------
-    # answer choices
-    # --------------------------------------------------------
-    # Four possible answers shown on the game page.
-    # One of these will match correct_answer exactly.
     choice_a = models.CharField(max_length=255)
     choice_b = models.CharField(max_length=255)
     choice_c = models.CharField(max_length=255)
     choice_d = models.CharField(max_length=255)
 
-    # --------------------------------------------------------
-    # correct_answer
-    # --------------------------------------------------------
-    # Stores the exact correct answer string.
-    # The selected answer is compared directly to this field.
     correct_answer = models.CharField(max_length=255)
-
-    # --------------------------------------------------------
-    # explanation
-    # --------------------------------------------------------
-    # Optional educational explanation shown after answering.
     explanation = models.TextField(blank=True)
-
-    # --------------------------------------------------------
-    # is_active
-    # --------------------------------------------------------
-    # Lets a question stay in the database but be hidden from
-    # the game if needed.
     is_active = models.BooleanField(default=True)
 
     class Meta:
-        # ----------------------------------------------------
-        # ordering
-        # ----------------------------------------------------
-        # Default ordering when no custom order is specified.
         ordering = ["difficulty", "topic", "id"]
 
     def __str__(self):
-        """
-        Return a readable description of the question.
-
-        Helpful in Django admin, Django shell, and debugging.
-        """
-        return f"Difficulty {self.difficulty} - {self.topic} - {self.prompt[:50]}"
+        return f"Difficulty {self.difficulty} - {self.topic}"
