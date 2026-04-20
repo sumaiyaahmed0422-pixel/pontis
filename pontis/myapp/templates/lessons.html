@@ -50,6 +50,7 @@
         <div class="card" id="card">
           <div class="card-face card-front">
             <h1 class="main-text" id="front-text"></h1>
+            <div id="audio-container"></div>
             <div class="answer-box">Flip!</div>
           </div>
           <div class="card-face card-back">
@@ -135,16 +136,35 @@
 
     const lesson = lessons[currentModule].lessons[currentLesson];
 
+    const frontEl = document.getElementById("front-text");
+    const backEl = document.getElementById("back-text");
+    const audioContainer = document.getElementById("audio-container");
+
     if (!lesson.flashcards.length) {
-      document.getElementById("front-text").textContent = "No cards";
-      document.getElementById("back-text").textContent = "";
+      frontEl.textContent = "No cards";
+      backEl.textContent = "";
+      audioContainer.innerHTML = "";
       return;
     }
 
     const card = lesson.flashcards[currentIndex];
 
-    document.getElementById("front-text").textContent = card.front;
-    document.getElementById("back-text").textContent = card.back;
+    frontEl.textContent = card.front;
+    backEl.textContent = card.back;
+
+    // AUDIO LOGIC
+    audioContainer.innerHTML = "";
+
+    if (card.audio) {
+      audioContainer.innerHTML = `
+        <button id="play-audio">🔊 Play</button>
+        <audio id="audio-player" src="${card.audio}"></audio>
+      `;
+
+      document.getElementById("play-audio").onclick = () => {
+        document.getElementById("audio-player").play();
+      };
+    }
 
     cardEl.classList.remove("flipped");
 

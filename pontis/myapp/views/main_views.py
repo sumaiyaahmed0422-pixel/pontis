@@ -143,7 +143,8 @@ def lessons(request):
                 "flashcards": [
                     {
                         "front": fc.front,
-                        "back": fc.back
+                        "back": fc.back,
+                        "audio": fc.audio.url if fc.audio else None,
                     }
                     for fc in lesson.flashcards.all().order_by("order")
                 ]
