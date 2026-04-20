@@ -12,7 +12,9 @@ from ..models import (
     UserLanguageProgress,
     Language,
     Module,
-    Lesson
+    Lesson,
+    Question,
+    QuestionChoice
 )
 
 STAGES = [
@@ -133,12 +135,14 @@ def lessons(request):
 
     for module in modules:
         module_data = {
+            "id": module.id,
             "title": module.title,
             "lessons": []
         }
 
         for lesson in module.lessons.all():
             lesson_data = {
+                "id": lesson.id,
                 "title": lesson.title,
                 "flashcards": [
                     {
@@ -268,7 +272,18 @@ def practice_question(request):
 
 @login_required
 def play_game(request):
-    return render(request, "play.html")
+    lesson_id = request.GET.get("lesson_id")
+
+    if not lesson_id:
+        return redirect("lessons")
+
+    questions = Question.objects.filter(
+        lesson_id=lesson_id
+    ).prefetch_related("choices")
+
+    return render(request, "play.html", {
+        "questions": questions
+    })
 
 
 @login_required

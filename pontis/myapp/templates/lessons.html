@@ -128,6 +128,19 @@
       total === 0 ? "No cards" : `${current} / ${total}`;
   }
 
+
+  function updateNextButton() {
+    const lesson = lessons[currentModule].lessons[currentLesson];
+    const nextBtn = document.getElementById("next-btn");
+
+    if (currentIndex === lesson.flashcards.length - 1) {
+      nextBtn.textContent = "TEST YOUR KNOWLEDGE";
+    } else {
+      nextBtn.textContent = "NEXT";
+    }
+  }
+
+
   // -----------------------
   // RENDER
   // -----------------------
@@ -171,6 +184,7 @@
     updateActiveTab();
     updateURL();
     updateProgress();
+    updateNextButton();
   }
 
   // -----------------------
@@ -213,6 +227,12 @@
   document.querySelector('.btn-next').addEventListener('click', () => {
     const lesson = lessons[currentModule].lessons[currentLesson];
 
+    // IF LAST CARD → GO TO QUIZ
+    if (currentIndex === lesson.flashcards.length - 1) {
+      window.location.href = `/game/play/?lesson_id=${lesson.id}`;
+      return;
+    }
+
     // next card
     if (currentIndex < lesson.flashcards.length - 1) {
       cardEl.classList.add("flip-up");
@@ -225,26 +245,6 @@
 
       return;
     }
-
-    // next lesson
-    if (lessons[currentModule].lessons[currentLesson + 1]) {
-      currentLesson++;
-      currentIndex = 0;
-      renderCard();
-      return;
-    }
-
-    // next module
-    if (lessons[currentModule + 1]) {
-      currentModule++;
-      currentLesson = 0;
-      currentIndex = 0;
-      renderCard();
-      return;
-    }
-
-    // end
-    window.location.href = "/game/";
   });
 
   // -----------------------

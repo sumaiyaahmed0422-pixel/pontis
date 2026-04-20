@@ -1,7 +1,7 @@
-# Create your models here.
-
 from django.contrib.auth.models import User
 from django.db import models
+from django.core.exceptions import ValidationError
+import random
 
 class UserProfile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
@@ -124,109 +124,69 @@ class UserLanguageProgress(models.Model):
         return f"{self.user.username} - {self.language}"
 
 
-# ============================================================
-# QUESTION MODEL
-# ------------------------------------------------------------
-# This model stores Spanish quiz questions for the game page.
-#
-# Each Question record represents one multiple-choice question.
-#
-# Every question has:
-# - a topic
-# - a difficulty level from 1 to 8
-# - the main prompt
-# - four possible answers
-# - one correct answer
-# - a short explanation
-#
-# TOPICS USED:
-# - numbers
-# - animals
-# - greetings
-# - places
-# - sentences
-#
-# DIFFICULTY SCALE:
-# - 1 = easiest
-# - 8 = hardest
-#
-# GAME USAGE:
-# The game page filters questions by difficulty and randomly
-# selects one active question at a time.
-# ============================================================
 class Question(models.Model):
-    TOPIC_CHOICES = [
-        ("numbers", "Numbers"),
-        ("animals", "Animals"),
-        ("greetings", "Greetings"),
-        ("places", "Places"),
-        ("sentences", "Sentences"),
+    TYPE_CHOICES = [
+        ("mcq", "Multiple Choice"),
+        ("tf", "True / False"),
     ]
 
-    # --------------------------------------------------------
-    # topic
-    # --------------------------------------------------------
-    # Stores the category of the question.
-    # Example values:
-    # - numbers
-    # - animals
-    # - greetings
-    topic = models.CharField(max_length=20, choices=TOPIC_CHOICES)
+    SCOPE_CHOICES = [
+        ("lesson", "Lesson"),
+        ("module", "Module"),
+    ]
 
-    # --------------------------------------------------------
-    # difficulty
-    # --------------------------------------------------------
-    # Stores the difficulty level of the question.
-    # Expected range is 1 through 8.
-    difficulty = models.PositiveSmallIntegerField()
+    type = models.CharField(max_length=10, choices=TYPE_CHOICES, default="mcq")
+    scope = models.CharField(max_length=10, choices=SCOPE_CHOICES, default="lesson")
 
-    # --------------------------------------------------------
-    # prompt
-    # --------------------------------------------------------
-    # The actual question text shown to the player.
+    lesson = models.ForeignKey("Lesson", null=True, blank=True, on_delete=models.CASCADE)
+    module = models.ForeignKey("Module", null=True, blank=True, on_delete=models.CASCADE)
+
+    flashcard = models.ForeignKey(
+        Flashcard,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="questions"
+    )
+
     prompt = models.TextField()
-
-    # --------------------------------------------------------
-    # answer choices
-    # --------------------------------------------------------
-    # Four possible answers shown on the game page.
-    # One of these will match correct_answer exactly.
-    choice_a = models.CharField(max_length=255)
-    choice_b = models.CharField(max_length=255)
-    choice_c = models.CharField(max_length=255)
-    choice_d = models.CharField(max_length=255)
-
-    # --------------------------------------------------------
-    # correct_answer
-    # --------------------------------------------------------
-    # Stores the exact correct answer string.
-    # The selected answer is compared directly to this field.
-    correct_answer = models.CharField(max_length=255)
-
-    # --------------------------------------------------------
-    # explanation
-    # --------------------------------------------------------
-    # Optional educational explanation shown after answering.
-    explanation = models.TextField(blank=True)
-
-    # --------------------------------------------------------
-    # is_active
-    # --------------------------------------------------------
-    # Lets a question stay in the database but be hidden from
-    # the game if needed.
-    is_active = models.BooleanField(default=True)
+    points = models.IntegerField(default=10)
 
     class Meta:
-        # ----------------------------------------------------
-        # ordering
-        # ----------------------------------------------------
-        # Default ordering when no custom order is specified.
-        ordering = ["difficulty", "topic", "id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["flashcard", "type", "scope"],
+                name="unique_question_per_flashcard_type_scope"
+            )
+        ]
+    
+    def clean(self):
+        if not self.lesson and not self.module:
+            raise ValidationError("Question must belong to a lesson or module")
+        if self.lesson and self.module:
+            raise ValidationError("Question cannot belong to both lesson and module")
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        super().save(*args, **kwargs)
+
+    @property
+    def explanation(self):
+        if self.flashcard:
+            return self.flashcard.explanation
+        return ""
 
     def __str__(self):
-        """
-        Return a readable description of the question.
+        return self.prompt[:60]
+    
 
-        Helpful in Django admin, Django shell, and debugging.
-        """
-        return f"Difficulty {self.difficulty} - {self.topic} - {self.prompt[:50]}"
+class QuestionChoice(models.Model):
+    question = models.ForeignKey(Question, related_name="choices", on_delete=models.CASCADE)
+
+    text = models.CharField(max_length=255)
+    is_correct = models.BooleanField(default=False)
+
+    def __str__(self):
+        return self.text
+    
+
