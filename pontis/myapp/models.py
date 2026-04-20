@@ -74,6 +74,8 @@ class Flashcard(models.Model):
 
     explanation = models.TextField(blank=True)
 
+    audio = models.FileField(upload_to="flashcard_audio/", blank=True, null=True)
+
     class Meta:
         ordering = ["order"]
         unique_together = ("lesson", "order")
@@ -81,9 +83,20 @@ class Flashcard(models.Model):
     def __str__(self):
         return f"{self.lesson} - Card {self.order}"
     
+    @staticmethod
+    def capitalize_first(text):
+        return text[0].upper() + text[1:] if text else text
+
     def save(self, *args, **kwargs):
-        if not self.explanation:
+        # Capitalize fields
+        self.front = self.capitalize_first(self.front)
+        self.back = self.capitalize_first(self.back)
+
+        if self.explanation:
+            self.explanation = self.capitalize_first(self.explanation)
+        else:
             self.explanation = f"{self.front} means {self.back}"
+
         super().save(*args, **kwargs)
 
 
