@@ -5,8 +5,11 @@ from .models import (
     Module,
     Lesson,
     Flashcard,
-    UserLanguageProgress
+    UserLanguageProgress,
+    Question,
+    QuestionChoice
 )
+
 
 
 # -------------------------
@@ -55,3 +58,38 @@ class FlashcardAdmin(admin.ModelAdmin):
     list_filter = ("lesson",)
     ordering = ("lesson", "order")
     readonly_fields = ("id",)
+
+
+class QuestionChoiceInline(admin.TabularInline):
+    model = QuestionChoice
+    extra = 2
+
+@admin.register(Question)
+class QuestionAdmin(admin.ModelAdmin):
+    list_display = (
+        "prompt",
+        "type",
+        "scope",
+        "get_lesson",
+        "get_module",
+        "points",
+    )
+
+    list_filter = ("type", "scope", "lesson__title", "module__title")
+    search_fields = ("prompt", "lesson__title", "module__title")
+
+    inlines = [QuestionChoiceInline]
+
+    def get_lesson(self, obj):
+        return obj.lesson.title if obj.lesson else "-"
+    get_lesson.short_description = "Lesson"
+
+    def get_module(self, obj):
+        return obj.module.title if obj.module else "-"
+    get_module.short_description = "Module"
+
+
+@admin.register(QuestionChoice)
+class QuestionChoiceAdmin(admin.ModelAdmin):
+    list_display = ("question", "text", "is_correct")
+    list_filter = ("is_correct",)
