@@ -194,7 +194,7 @@ body {
   box-sizing: border-box;
 }
 
-.btn-prev, .btn-next {
+.btn-prev, .btn-next, .btn-test {
   padding: clamp(0.5rem, 1vw, 1rem) clamp(1rem, 3vw, 3rem);
   font-weight: bold;
   cursor: pointer;
@@ -204,7 +204,7 @@ body {
   transition: all 0.2s ease;
 }
 
-.btn-prev:hover, .btn-next:hover {
+.btn-prev:hover, .btn-next:hover, .btn-test:hover {
   background-color: #222;
   color: #fff;
 }
