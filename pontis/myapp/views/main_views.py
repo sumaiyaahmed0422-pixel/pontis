@@ -2,6 +2,7 @@ from django.contrib.auth import logout as auth_logout
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
+from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.models import User
 from django.http import JsonResponse
 from django.utils import timezone
@@ -282,8 +283,24 @@ def play_game(request):
     ).prefetch_related("choices")
 
     return render(request, "play.html", {
-        "questions": questions
+        "lesson_id": lesson_id
     })
+
+
+@login_required
+def end_game(request):
+    if request.method == "POST":
+        data = json.loads(request.body)
+
+        score = data.get("score", 0)
+        lesson_id = data.get("lesson_id")
+
+        # save to user profile
+        profile = request.user.profile
+        profile.lp += score
+        profile.save()
+
+        return JsonResponse({"status": "success"})
 
 
 @login_required

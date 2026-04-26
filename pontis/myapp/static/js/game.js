@@ -32,6 +32,10 @@ const phaserConfig = {
     }
 };
 
+let currentScore = 0;
+let questionCount = 0;
+let totalQuestions = 10;
+
 const game = new Phaser.Game(phaserConfig);
 
 var smallerClouds, largerClouds;
@@ -175,7 +179,7 @@ function resumeGame() {
 // populating the UI with question data from API endpoint
 
 async function getQuestion() {
-    const res = await fetch('/get-question/');
+    const res = await fetch(`/get-question/?lesson_id=${new URLSearchParams(window.location.search).get("lesson_id")}`)
     const data = await res.json();
 
     currentQuestion = data;
@@ -237,9 +241,10 @@ async function submitSelectedAnswer() {
     const feedbackBox = document.getElementById("feedback-box");
 
     if (result.correct) {
+        currentScore += 100;
         feedbackBox.innerHTML = `
             <div class="feedback-box feedback-correct">
-                Correct!
+                Correct! +${result.points} points
             </div>
             <div class="explanation-box">
                 ${result.explanation}
@@ -256,4 +261,62 @@ async function submitSelectedAnswer() {
         `;
     }
 
+    questionCount++
+
+    if (questionCount >= totalQuestions) {
+        finishGame();
+    }
+
+}
+
+async function endGame() {
+    await fetch('/end-game/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCSRFToken()
+        },
+        body: JSON.stringify({
+            score: currentScore
+        })
+    });
+}
+
+async function endGame() {
+    await fetch('/end-game/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCSRFToken()
+        },
+        body: JSON.stringify({
+            score: currentScore
+        })
+    });
+}
+
+async function finishGame() {
+    const res = await fetch('/end-game/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCSRFToken()
+        },
+        body: JSON.stringify({
+            score: currentScore,
+            lesson_id: new URLSearchParams(window.location.search).get("lesson_id")
+        })
+    });
+
+    const data = await res.json();
+
+    // update LP in ui
+    const lpEl = document.getElementById("lp-display");
+    if (lpEl) {
+        lpEl.innerText = data.lp;
+    }
+
+    alert(`Game finished! You earned ${data.final_score} LP`);
+
+    window.location.href = "/lessons/";
 }
