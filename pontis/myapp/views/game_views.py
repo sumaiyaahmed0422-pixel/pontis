@@ -523,19 +523,16 @@ def progress(request):
 
 def get_question(request):
     # called by phaser when there's a collision
-
-    seed_questions_if_needed()
+    lesson_id = request.GET.get("lesson_id")
     
-    if "current_difficulty" not in request.session:
-        request.session["current_difficulty"] = 1
-    
-    difficulty = request.session["current_difficulty"]
-    topic = request.GET.get("topic")
+    if not lesson_id:
+        return JsonResponse({"error": "no lesson_id provided"}, status=400)
 
     question = (
         Question.objects
-        .filter(difficulty=difficulty, is_active=True)
-        .order_by('?')
+        .filter(lesson_id=lesson_id)
+        .prefetch_related("choices")
+        .order_by("?")
         .first()
     )
 
@@ -545,14 +542,9 @@ def get_question(request):
     return JsonResponse({
         "id": question.id,
         "prompt": question.prompt,
-        "topic": question.topic,
-        "difficulty": question.difficulty,
-        "choices": [
-            question.choice_a,
-            question.choice_b,
-            question.choice_c,
-            question.choice_d,
-        ]
+        "scope": question.scope,
+        "points": question.points,
+        "choices": [c.text for c in question.choices.all()]
     })
 
 def submit_answer(request):
@@ -567,12 +559,42 @@ def submit_answer(request):
         except Question.DoesNotExist:
             return JsonResponse({"error": "Question not found"}, status=404)
 
-        correct = (selected_answer == question.correct_answer)
+        correct_choice = question.choices.filter(is_correct=True).first()
+
+        if not correct_choice:
+            return JsonResponse({"error": "No correct answer set"}, status=500)
+
+        correct = (selected_answer == correct_choice.text)
+
+        points_earned = question.points if correct else 0
+
+        game_score = request.session.get("game_score", 0)
+
+        if correct:
+            game_score += question.points
+
+        request.session["game_score"] = game_score
+        request.session.modified = True
 
         return JsonResponse({
             "correct": correct,
-            "message": "Answer received",
+            "points": points_earned,
             "explanation": question.explanation
         })
 
     return JsonResponse({"error": "Invalid request method"}, status=405)
+
+def end_game(request):
+    total_score = request.session.get("game_score", 0)
+
+    profile = request.user.userprofile
+    profile.lumber += total_score
+    profile.save()
+
+    # clear session score
+    request.session["game_score"] = 0
+
+    return JsonResponse({
+        "final_score": total_score,
+        "lp": profile.lumber
+    })
