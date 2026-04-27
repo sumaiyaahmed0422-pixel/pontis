@@ -347,18 +347,22 @@ def play_game(request):
 
 @login_required
 def end_game(request):
-    if request.method == "POST":
-        data = json.loads(request.body)
+    total_score = request.session.get("game_score", 0)
 
-        score = data.get("score", 0)
-        lesson_id = data.get("lesson_id")
+    progress = UserLanguageProgress.objects.filter(
+        user=request.user,
+        active=True
+    ).first()
 
-        # save to user profile
-        profile = request.user.profile
-        profile.lp += score
-        profile.save()
+    if not progress:
+        return JsonResponse({"error": "No active language"}, status=400)
 
-        return JsonResponse({"status": "success"})
+    progress.lp += total_score
+    progress.save()
+
+    request.session["game_score"] = 0
+
+    return JsonResponse({"final_score": total_score})
 
 @login_required
 def end_game(request):
