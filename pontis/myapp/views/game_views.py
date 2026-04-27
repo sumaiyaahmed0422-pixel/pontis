@@ -457,10 +457,10 @@ def game(request):
             explanation = answered_question.explanation
 
     current_difficulty = request.session["current_difficulty"]
-
+    
     question = (
         Question.objects
-        .filter(difficulty=current_difficulty, is_active=True)
+        .filter(lesson_id=lesson_id, scope="lesson")
         .order_by("?")
         .first()
     )
@@ -588,8 +588,9 @@ def submit_answer(request):
 
         return JsonResponse({
             "correct": correct,
-            "points": points_earned,
+            "message": "Answer received",
             "explanation": question.explanation
+            "points": points_earned,
         })
 
     return JsonResponse({"error": "Invalid request method"}, status=405)

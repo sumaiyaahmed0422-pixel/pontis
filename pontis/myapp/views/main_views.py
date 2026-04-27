@@ -360,6 +360,35 @@ def end_game(request):
 
         return JsonResponse({"status": "success"})
 
+@login_required
+def end_game(request):
+    if request.method == "POST":
+        try:
+            data = json.loads(request.body)
+
+            score = data.get("score", 0)
+            lesson_id = data.get("lesson_id")
+
+            # get user's active language progress
+            progress = UserLanguageProgress.objects.filter(
+                user=request.user,
+                active=True
+            ).first()
+
+            if progress:
+                progress.lp += score
+                progress.save()
+
+            return JsonResponse({
+                "final_score": score,
+                "lp": progress.lp if progress else 0
+            })
+
+        except Exception as e:
+            print("END GAME ERROR:", e)
+            return JsonResponse({"error": "Server error"}, status=500)
+
+    return JsonResponse({"error": "Invalid request"}, status=400)
 
 @login_required
 def select_language(request):

@@ -35,6 +35,7 @@ const phaserConfig = {
 let currentScore = 0;
 let questionCount = 0;
 let totalQuestions = 10;
+let gameOver = false;
 
 const game = new Phaser.Game(phaserConfig);
 
@@ -112,6 +113,7 @@ function jump() {
 }
 
 function updateScene() {
+    if (gameOver) return;
     if (this.isQuestionActive) return;
 
     largerClouds.tilePositionX += 1;
@@ -138,8 +140,10 @@ function updateScene() {
 }
 
 function handleQuestionStart(player, questionPillar) {
+    if (gameOver) return;
+    
     const scene = player.scene;
-
+    
     if (scene.isQuestionActive) return;    
 
     scene.physics.pause();
@@ -163,6 +167,11 @@ let selectedAnswer = null;
 
 function resumeGame() {
     document.getElementById("question-overlay").style.display = "none";
+    document.querySelector("button[onclick='submitSelectedAnswer()']").disabled = false;
+
+    if (document.getElementById("question-overlay").dataset.locked === "true") {
+        document.getElementById("question-overlay").dataset.locked = "false";
+    }
 
     const scene = game.scene.scenes[0];
     scene.physics.resume();
@@ -207,6 +216,8 @@ async function getQuestion() {
 }
 
 function showQuestion(data) {
+    document.getElementById("question-counter").innerText =
+        `Question ${questionCount + 1} / ${totalQuestions}`;
     const overlay = document.getElementById("question-overlay");
     const questionText = document.getElementById("question-text");
     const topicLine = document.getElementById("topic-line");
@@ -215,7 +226,6 @@ function showQuestion(data) {
     overlay.style.display = "block";
 
     questionText.innerText = data.prompt;
-    topicLine.innerText = `Topic: ${data.topic} | Difficulty: ${data.difficulty}`;
 
     choicesContainer.innerHTML = "";
 
@@ -254,12 +264,15 @@ async function submitSelectedAnswer() {
         })
     });
 
+    document.querySelector("button[onclick='submitSelectedAnswer()']").disabled = true;
+    document.getElementById("question-overlay").dataset.locked = "true";
+
     const result = await res.json();
 
     const feedbackBox = document.getElementById("feedback-box");
 
     if (result.correct) {
-        currentScore += 100;
+        currentScore += result.points;
         feedbackBox.innerHTML = `
             <div class="feedback-box feedback-correct">
                 Correct! +${result.points} points
@@ -279,25 +292,20 @@ async function submitSelectedAnswer() {
         `;
     }
 
-    questionCount++
+    if (questionCount + 1 >= totalQuestions) {
+        gameOver = true;
 
-    if (questionCount >= totalQuestions) {
+        const scene = game.scene.scenes[0];
+        scene.physics.pause();
+
+        document.getElementById("question-overlay").style.display = "none";
+
         finishGame();
+        return;
     }
 
-}
+    questionCount++;
 
-async function endGame() {
-    await fetch('/end-game/', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'X-CSRFToken': getCSRFToken()
-        },
-        body: JSON.stringify({
-            score: currentScore
-        })
-    });
 }
 
 async function endGame() {
@@ -314,6 +322,7 @@ async function endGame() {
 }
 
 async function finishGame() {
+    console.log("FINISH GAME CALLED");
     const res = await fetch('/end-game/', {
         method: 'POST',
         headers: {
@@ -337,4 +346,10 @@ async function finishGame() {
     alert(`Game finished! You earned ${data.final_score} LP`);
 
     window.location.href = "/lessons/";
+}
+
+function exitGame() {
+    if (confirm(`Exit game?  You will lose current progress and LP earned this run.`)) {
+        window.location.href = "/lessons/";
+    }
 }
