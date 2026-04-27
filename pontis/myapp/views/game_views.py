@@ -594,18 +594,3 @@ def submit_answer(request):
         })
 
     return JsonResponse({"error": "Invalid request method"}, status=405)
-
-def end_game(request):
-    total_score = request.session.get("game_score", 0)
-
-    profile = request.user.userprofile
-    profile.lumber += total_score
-    profile.save()
-
-    # clear session score
-    request.session["game_score"] = 0
-
-    return JsonResponse({
-        "final_score": total_score,
-        "lp": profile.lumber
-    })
