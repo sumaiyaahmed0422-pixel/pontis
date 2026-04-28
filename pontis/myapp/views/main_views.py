@@ -537,3 +537,16 @@ def buy_blueprint(request):
     profile.save()
 
     return JsonResponse({"success": True})
+
+
+def load_lessons(request):
+    language_id = request.GET.get("language_id")
+
+    lessons = Lesson.objects.filter(
+        module__language_id=language_id
+    ).order_by("title")
+
+    return JsonResponse([
+        {"id": lesson.id, "title": lesson.title}
+        for lesson in lessons
+    ], safe=False)
