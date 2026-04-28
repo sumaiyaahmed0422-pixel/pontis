@@ -10,6 +10,8 @@ from .models import (
     QuestionChoice
 )
 
+from .forms import FlashcardAdminForm
+
 
 
 # -------------------------
@@ -54,8 +56,25 @@ class LessonAdmin(admin.ModelAdmin):
 
 @admin.register(Flashcard)
 class FlashcardAdmin(admin.ModelAdmin):
+    form = FlashcardAdminForm
+
+    fields = (
+        "id",
+        "language",
+        "lesson",
+        "order",
+        "front",
+        "back",
+        "explanation",
+        "audio",
+    )
+
+    class Media:
+        js = ("admin/js/flashcard_admin.js",)
+
     list_display = ("id", "lesson", "order", "front", "back")
-    list_filter = ("lesson",)
+    list_filter = ("lesson__module__language", "lesson__module", "lesson")
+
     ordering = ("lesson", "order")
     readonly_fields = ("id",)
 
