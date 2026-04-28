@@ -169,10 +169,51 @@ def lessons(request):
 
 @login_required
 def game_page(request):
-    active_lang = UserLanguageProgress.objects.filter(user=request.user, active=True).first()
+    active_lang = (
+        UserLanguageProgress.objects
+        .select_related("language")
+        .filter(user=request.user, active=True)
+        .first()
+    )
+
     if not active_lang:
         return redirect("select_language")
-    return render(request, "game.html")
+
+    language = active_lang.language
+
+    modules = (
+        Module.objects
+        .filter(language=language)
+        .prefetch_related("lessons__flashcards")
+        .order_by("order")
+    )
+
+    lessons_data = []
+
+    for module in modules:
+        module_data = {
+            "id": module.id,
+            "title": module.title,
+            "lessons": []
+        }
+
+        for lesson in module.lessons.all():
+            lesson_data = {
+                "id": lesson.id,
+                "title": lesson.title,
+                "module_id": module.id,
+                # OPTIONAL: add score/completion later
+                "score": 0
+            }
+
+            module_data["lessons"].append(lesson_data)
+
+        lessons_data.append(module_data)
+
+    return render(request, "game.html", {
+        "lessons_json": json.dumps(lessons_data),
+        "profile": request.user.userprofile  # if you're using LP display
+    })
 
 
 @login_required
@@ -274,17 +315,34 @@ def practice_question(request):
 @login_required
 def play_game(request):
     lesson_id = request.GET.get("lesson_id")
+    module_id = request.GET.get("module_id")
 
-    if not lesson_id:
-        return redirect("lessons")
+    # -------------------------
+    # LESSON MODE
+    # -------------------------
+    if lesson_id:
+        questions = Question.objects.filter(
+            lesson_id=lesson_id
+        ).prefetch_related("choices")
 
-    questions = Question.objects.filter(
-        lesson_id=lesson_id
-    ).prefetch_related("choices")
+        return render(request, "play.html", {
+            "id": lesson_id,
+        })
 
-    return render(request, "play.html", {
-        "lesson_id": lesson_id
-    })
+    # -------------------------
+    # BOSS MODE (MODULE)
+    # -------------------------
+    if module_id:
+        questions = Question.objects.filter(
+            module_id=module_id,
+            scope="module"
+        ).prefetch_related("choices")
+
+        return render(request, "play.html", {
+            "id": module_id,
+        })
+
+    return redirect("lessons")
 
 
 @login_required

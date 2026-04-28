@@ -3,63 +3,128 @@
 {% block title %}GAME{% endblock %}
 
 {% block content %}
-
 <link rel="stylesheet" href="{% static 'css/game.css' %}">
 
-<h1><b>Pontis Game</b></h1>
-<h5>Test your knowledge on completed lessons here and earn LP to level up your character!</h5>
+<div class="game-wrapper">
 
-<div class="game-container">
-    <!--play game button--> 
-    <div class="play-section">
-        <!--update after creating actual game/start page and logic-->
-        <a href="/game/play" onclick="return true;" class="play-button">PLAY GAME</a> 
+    <!-- CONTENT CONTAINER (IMPORTANT) -->
+    <div class="content-container">
+
+        <!-- TOP ACTIONS (NOT FIXED) -->
+        <div class="top-actions">
+            <a href="/game/practice" class="card-btn">Practice</a>
+            <button class="card-btn" onclick="openInstructions()">How To</button>
+        </div>
+
+        <!-- TITLE -->
+        <div class="card hero-card">
+            <h1>Game Levels</h1>
+            <p>Earn LP and defeat boss quizzes!</p>
+        </div>
+
+        <!-- PLAYER STATS -->
+        <div class="card stats-card">
+            <span>💠 {{ profile.get_active_lp }} LP</span>
+        </div>
+
+        <!-- LEVELS -->
+        <div id="levels-container"></div>
+
     </div>
 
-    <!--practice question button-->
-    <div class="practice-section">
-        <a href="/game/practice" class="practice-button">TRY A PRACTICE QUESTION</a>
+    <!-- BACK BUTTON (OUTSIDE CONTAINER BUT ALIGNED) -->
+    <div class="bottom-bar">
+        <a href="/" class="back-btn">← Back</a>
     </div>
-
-    <!--how-to instructions for the user-->
-    <button class="instructions-button" onclick="openInstructions()">
-        How to Play
-    </button>
 
 </div>
 
-<div id="instructionsModal" class="modal">
+<!-- MODAL -->
+<div id="instructionsModal" class="modal centered-modal">
     <div class="modal-content">
-        <span class="close" onclick="closeInstructions()">&times;</span>
-
-        <h2>How to Play</h2>
-
+        <h3>How to Play</h3>
         <p>
-            1. Click "PLAY GAME" to start practicing learned vocabulary. <br>
-            2. You will see a question pop up. This could be a classic fill-in-the-blank, true or false, or practical application type question. <br>
-            3. Select the correct answer. <br>
-            4. If you answer correct, you earn LP (Leaf Points) and advance to the next question. <br>
-            <br>
-            Collect as much LP as you can to progress to the next growth stage! <br>
+            1. Select a level.<br>
+            2. Answer correctly to earn LP.<br>
+            3. Unlock boss levels by completing modules.<br>
         </p>
+        <button onclick="closeInstructions()">Close</button>
     </div>
 </div>
 
 <script>
-    // functions to open and close instructions modal (pop-out element)
-    function openInstructions() {
-        document.getElementById("instructionsModal").style.display = "block";
-    }
+const lessons = {{ lessons_json|safe }};
+const container = document.getElementById("levels-container");
 
-    function closeInstructions() {
-        document.getElementById("instructionsModal").style.display = "none";
-    }
+function renderLevels() {
+    container.innerHTML = "";
 
-    window.onclick = function(event) {
-    const modal = document.getElementById("instructionsModal");
-    if (event.target == modal) {
-        modal.style.display = "none";
-    }
+    lessons.forEach((module, mIndex) => {
+
+        // MODULE TITLE
+        const moduleHeader = document.createElement("div");
+        moduleHeader.classList.add("module-header");
+        moduleHeader.innerHTML = `<h2>${module.title}</h2>`;
+        container.appendChild(moduleHeader);
+
+        // LEVEL GRID
+        const grid = document.createElement("div");
+        grid.classList.add("levels-container");
+
+        module.lessons.forEach((lesson, lIndex) => {
+
+            const card = document.createElement("div");
+            card.classList.add("level-card", "unlocked");
+
+            card.innerHTML = `
+                <h3>Level ${mIndex + 1}-${lIndex + 1}</h3>
+                <p class="lesson-title">${lesson.title}</p>
+                <button class="card-btn">Play</button>
+            `;
+
+            card.querySelector("button").addEventListener("click", () => {
+                window.location.href = `/game/play/?lesson_id=${lesson.id}`;
+            });
+
+            grid.appendChild(card);
+        });
+
+        container.appendChild(grid);
+
+        // BOSS (FULL WIDTH OF GRID)
+        const bossRow = document.createElement("div");
+        bossRow.classList.add("boss-row");
+
+        bossRow.innerHTML = `
+            <div class="level-card boss wide">
+                <h3>Boss Quiz</h3>
+                <p>${module.title}</p>
+                <button class="card-btn">Enter Boss Game</button>
+            </div>
+        `;
+
+        bossRow.querySelector("button").addEventListener("click", () => {
+            window.location.href = `/game/play/?module_id=${module.id}`;
+        });
+
+        container.appendChild(bossRow);
+
+        // spacing
+        const spacer = document.createElement("div");
+        spacer.classList.add("module-spacer");
+        container.appendChild(spacer);
+    });
+}
+
+renderLevels();
+
+// MODAL
+function openInstructions() {
+    document.getElementById("instructionsModal").style.display = "flex";
+}
+
+function closeInstructions() {
+    document.getElementById("instructionsModal").style.display = "none";
 }
 </script>
 
