@@ -5,7 +5,10 @@ let gameOptions = {
     playerGravity: 700,
     jumpForce: 650,
     playerStartPosition: 200,
-    jumps: 1
+    jumps: 1,
+    pillarSpeed: 4,
+    minPillarGap: 450,
+    maxExtraGap: 350,
 }
 
 const phaserConfig = {
@@ -41,6 +44,25 @@ const game = new Phaser.Game(phaserConfig);
 
 var smallerClouds, largerClouds;
 
+const PILLAR_TYPES = [
+    { key: "small",  texture: "smallPillar", jumpable: true, width: 30, height: 18  },
+    { key: "medium", texture: "mediumPillar", jumpable: true, width: 50, height: 55  },
+    { key: "large",  texture: "largePillar", jumpable: false, width: 71, height: 105 },
+];
+
+const PILLAR_WEIGHTS = [2, 3, 1];
+
+function pickRandPillarType() {
+    const total = PILLAR_WEIGHTS.reduce((a, b) => a + b, 0);
+    let r = Math.random() * total;
+    for (let i = 0; i < PILLAR_TYPES.length; i++) {
+        r -= PILLAR_WEIGHTS[i];
+        if (r <= 0) return PILLAR_TYPES[i];
+    }
+
+    return PILLAR_TYPES[0];
+}
+
 function initScene() {}
 
 function preloadScene() {
@@ -48,6 +70,7 @@ function preloadScene() {
     this.load.image("smallerClouds", "/static/game-images/smallerClouds.png");
     this.load.image("player", "/static/game-images/player.png");
     this.load.image("smallPillar", "/static/game-images/smallPillar.png");
+    this.load.image("mediumPillar", "/static/game-images/mediumPillar.png");
     this.load.image("largePillar", "/static/game-images/largePillar.png");
 }
 
@@ -84,32 +107,68 @@ function createScene() {
     // collider between player and ground
     this.physics.add.collider(this.player, this.ground);
 
-    // ADDING SMALL PILLAR & PHYSICS
-    this.pillar = this.physics.add.sprite(1600, 640, "smallPillar");
-    this.pillar.setOrigin(0.5, 1);
-    this.pillar.body.setImmovable(true);
-    this.pillar.body.setAllowGravity(false);
+    // PILLARS
+    this.pillars = this.physics.add.staticGroup();
 
-    // LARGE PILLAR FOR QUESTIONS
-    this.questionPillar = this.physics.add.sprite(1300, 640, "largePillar");
-    this.questionPillar.setOrigin(0.5, 1);
-    this.questionPillar.body.setImmovable(true);
-    this.questionPillar.body.setAllowGravity(false);
+    let spawnX = 1500;
+    for (let i = 0; i < 3; i++) {
+        spawnPillar.call(this, spawnX);
+        spawnX += Phaser.Math.Between(
+            gameOptions.minPillarGap,
+            gameOptions.minPillarGap + gameOptions.maxExtraGap
+        );
+    }
 
-    // overlap instead of collider to tie into function
-    this.physics.add.overlap(this.player, this.questionPillar, handleQuestionStart, null, this);
+    this.furthestPillarX = spawnX;
 
-    // INPUT FROM MOUSE, click to jump
+    this.physics.add.collider(
+        this.player,
+        this.pillars,
+        onPillarCollide,
+        () => true,
+        this
+    );
     this.input.on("pointerdown", jump, this);
+}
 
-    // allows the player to make contact with pillar
-    this.physics.add.collider(this.player, this.pillar);
+function spawnPillar(x) {
+    const type = pickRandPillarType();
+    const pillarY = 640 - type.height;
+
+    const pillar = this.pillars.create(x, pillarY, type.texture);
+    pillar.setOrigin(0, 0);
+    
+    pillar.body.setSize(type.width, type.height);
+    pillar.body.setOffset(0, 0);
+    pillar.body.position.x = x;
+    pillar.body.position.y = pillarY;
+    
+
+    pillar.pillarData = type;
+    return pillar;
 }
 
 function jump() {
-    if(this.player.body.touching.down){
+    if(this.player.body.touching.down || this.player.body.blocked.down){
         this.player.setVelocityY(gameOptions.jumpForce * -1);
     }
+}
+
+function onPillarCollide(player, pillar) {
+    const scene = player.scene;
+    if (scene.isQuestionActive || gameOver) return;
+
+    const playerBottom = player.body.y + player.body.height;
+    const pillarTop = pillar.body.position.y;
+    const landedOnTop = playerBottom <= pillarTop + 10;
+
+    if (landedOnTop && pillar.pillarData.jumpable) return;
+
+    scene.physics.pause();
+    scene.isQuestionActive = true;
+    player.setTint(0xff0000);
+    scene.activePillar = pillar;
+    getQuestion();
 }
 
 function updateScene() {
@@ -118,41 +177,41 @@ function updateScene() {
 
     largerClouds.tilePositionX += 1;
     smallerClouds.tilePositionX += 0.5;
-    this.ground.tilePositionX += 3;
+    this.ground.tilePositionX += gameOptions.pillarSpeed;
 
-    if (this.pillar) {
-        this.pillar.x -= 4; // syncs with the ground movement
+    let furthestX = 0;
 
+    this.pillars.getChildren().forEach(pillar => {
+        pillar.x -= gameOptions.pillarSpeed;
 
-        if (this.pillar.x < -100) {
-            this.pillar.x = 1600;
+        pillar.body.position.x = pillar.x;
+        pillar.body.position.y = pillar.y;
+
+        if (pillar.x > furthestX) furthestX = pillar.x;
+
+        if (pillar.x < -300) {
+            const type = pickRandPillarType();
+            pillar.setTexture(type.texture);
+            pillar.pillarData = type;
+
+            const newX = furthestX + Phaser.Math.Between(
+                gameOptions.minPillarGap,
+                gameOptions.minPillarGap + gameOptions.maxExtraGap
+            );
+            const newY = 640 - type.height;
+
+            pillar.x = newX;
+            pillar.y = newY;
+            pillar.body.setSize(type.width, type.height);
+            pillar.body.setOffset(0, 0);
+            pillar.body.position.x = newX;
+            pillar.body.position.y = newY;
+
+            if (newX > furthestX) furthestX = newX;
         }
-    }
+    });
 
-    if (this.questionPillar) {
-        this.questionPillar.x -= 4;
-
-        if (this.questionPillar.x < -100) {
-            this.questionPillar.x = 1500;
-        }
-    }
-
-}
-
-function handleQuestionStart(player, questionPillar) {
-    if (gameOver) return;
-    
-    const scene = player.scene;
-    
-    if (scene.isQuestionActive) return;    
-
-    scene.physics.pause();
-    scene.isQuestionActive = true;
-
-    player.setTint(0xff0000);
-    
-    getQuestion();
-
+    this.furthestPillarX = furthestX;
 }
 
 function getCSRFToken() {
@@ -176,9 +235,17 @@ function resumeGame() {
     const scene = game.scene.scenes[0];
     scene.physics.resume();
     scene.isQuestionActive = false;
-
     scene.player.clearTint();
-    scene.questionPillar.x = 2500;
+
+    if (scene.activePillar) {
+        const pushX = scene.furthestPillarX + gameOptions.minPillarGap;
+        const pushY = 640 - scene.activePillar.pillarData.height;
+        scene.activePillar.x = pushX;
+        scene.activePillar.y = pushY;
+        scene.activePillar.body.x = pushX;
+        scene.activePillar.body.y = pushY;
+        scene.activePillar = null;
+    }
 
     selectedAnswer = null;
     document.getElementById("choices-container").innerHTML = "";
@@ -212,7 +279,6 @@ async function getQuestion() {
     currentQuestion = data;
     showQuestion(data);
 
-    console.log("QUESTION DATA:", data);
 }
 
 function showQuestion(data) {
@@ -224,9 +290,7 @@ function showQuestion(data) {
     const choicesContainer = document.getElementById("choices-container");
 
     overlay.style.display = "block";
-
     questionText.innerText = data.prompt;
-
     choicesContainer.innerHTML = "";
 
     data.choices.forEach(choice => {
@@ -268,7 +332,6 @@ async function submitSelectedAnswer() {
     document.getElementById("question-overlay").dataset.locked = "true";
 
     const result = await res.json();
-
     const feedbackBox = document.getElementById("feedback-box");
 
     if (result.correct) {
@@ -316,9 +379,11 @@ async function endGame() {
             'X-CSRFToken': getCSRFToken()
         },
         body: JSON.stringify({
-            score: currentScore
+            score: currentScore,
+            lesson_id: new URLSearchParams(window.location.search).get("lesson_id")
         })
     });
+
 }
 
 async function finishGame() {
