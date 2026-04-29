@@ -522,19 +522,29 @@ def progress(request):
     return render(request, "progress.html", context)
 
 def get_question(request):
-    # called by phaser when there's a collision
     lesson_id = request.GET.get("lesson_id")
-    
-    if not lesson_id:
-        return JsonResponse({"error": "no lesson_id provided"}, status=400)
+    module_id = request.GET.get("module_id")
 
-    question = (
-        Question.objects
-        .filter(lesson_id=lesson_id)
-        .prefetch_related("choices")
-        .order_by("?")
-        .first()
-    )
+    if lesson_id:
+        question = (
+            Question.objects
+            .filter(lesson_id=lesson_id)
+            .prefetch_related("choices")
+            .order_by("?")
+            .first()
+        )
+
+    elif module_id:
+        question = (
+            Question.objects
+            .filter(module_id=module_id, scope="module")
+            .prefetch_related("choices")
+            .order_by("?")
+            .first()
+        )
+
+    else:
+        return JsonResponse({"error": "no lesson_id or module_id provided"}, status=400)
 
     if not question:
         return JsonResponse({"error": "No question found"}, status=404)

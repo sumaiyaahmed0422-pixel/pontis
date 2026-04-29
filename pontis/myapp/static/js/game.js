@@ -179,7 +179,25 @@ function resumeGame() {
 // populating the UI with question data from API endpoint
 
 async function getQuestion() {
-    const res = await fetch(`/get-question/?lesson_id=${new URLSearchParams(window.location.search).get("lesson_id")}`)
+    const params = new URLSearchParams(window.location.search);
+
+    const lessonId = params.get("lesson_id");
+    const moduleId = params.get("module_id");
+
+    let url;
+
+    if (lessonId && lessonId !== "null") {
+        url = `/get-question/?lesson_id=${lessonId}`;
+    } else if (moduleId && moduleId !== "null") {
+        url = `/get-question/?module_id=${moduleId}`;
+    } else {
+        console.error("No valid lesson_id or module_id found");
+        return;
+    }
+
+    console.log("FETCHING:", url);
+
+    const res = await fetch(url);
     const data = await res.json();
 
     currentQuestion = data;
