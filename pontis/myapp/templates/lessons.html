@@ -17,7 +17,17 @@
   <div class="module-nav">
     {% for module in modules %}
       <button class="module-link" data-module="{{ forloop.counter0 }}">
-        {{ module.title }}
+        
+        {% if forloop.last %}
+          {{ module.title }} 🔥
+        {% else %}
+          {{ module.title }}
+          
+          {% for _ in "x"|rjust:forloop.counter %}
+            🌶️
+          {% endfor %}
+        {% endif %}
+
       </button>
     {% endfor %}
   </div>
