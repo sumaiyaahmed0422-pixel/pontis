@@ -7,9 +7,10 @@ from .models import (
     Flashcard,
     UserLanguageProgress,
     Question,
-    QuestionChoice
+    QuestionChoice,
+    CurriculumImport
 )
-
+import json
 from .forms import FlashcardAdminForm
 
 
@@ -112,3 +113,26 @@ class QuestionAdmin(admin.ModelAdmin):
 class QuestionChoiceAdmin(admin.ModelAdmin):
     list_display = ("question", "text", "is_correct")
     list_filter = ("is_correct",)
+
+
+@admin.register(CurriculumImport)
+class CurriculumImportAdmin(admin.ModelAdmin):
+    list_display = ("id",)
+
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+
+        data = json.loads(obj.data)
+
+        for item in data:
+            lesson = Lesson.objects.get(id=item["lesson_id"])
+
+            Flashcard.objects.get_or_create(
+                lesson=lesson,
+                order=item["order"],
+                defaults={
+                    "front": item["front"],
+                    "back": item["back"],
+                    "explanation": item.get("explanation", "")
+                }
+            )
