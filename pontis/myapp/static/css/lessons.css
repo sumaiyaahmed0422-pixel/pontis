@@ -7,6 +7,10 @@ body {
   font-size: clamp(14px, 1.2vw, 18px); /* base font scales */
 }
 
+/* default */
+
+
+
 .page-wrapper {
   font-family: 'Courier New', Courier, monospace;
   display: flex;
