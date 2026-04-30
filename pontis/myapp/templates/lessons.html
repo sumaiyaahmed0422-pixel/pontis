@@ -3,6 +3,9 @@
 {% block title %}LESSONS{% endblock %}
 
 {% block content %}
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script> 
+
 <link rel="stylesheet" href="{% static 'css/lessons.css' %}">
 
 <div class="page-wrapper"> 
@@ -237,6 +240,13 @@
   // -----------------------
   document.querySelector('.btn-next').addEventListener('click', () => {
     const lesson = lessons[currentModule].lessons[currentLesson];
+    
+    
+    // CONFETI
+    if (currentModule == 3 && currentIndex == lesson.flashcards.length - 2)
+    {
+      triggerConfetti();
+    }
 
     // NEXT CARD
     if (currentIndex < lesson.flashcards.length - 1) {
@@ -267,6 +277,29 @@
       renderCard();
     }
   });
+
+  // confettii function 
+  function triggerConfetti() {
+    const duration = 3 * 1000;
+    const animationEnd = Date.now() + duration;
+    const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+    const randomInRange = (min, max) => Math.random() * (max - min) + min;
+
+    const interval = setInterval(function() {
+      const timeLeft = animationEnd - Date.now();
+
+      if (timeLeft <= 0) {
+        return clearInterval(interval);
+      }
+
+      const particleCount = 50 * (timeLeft / duration);
+      
+      // Launch from two sides
+      confetti({ ...defaults, particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } });
+      confetti({ ...defaults, particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } });
+    }, 250);
+}
 
   // -----------------------
   // PREV BUTTON
