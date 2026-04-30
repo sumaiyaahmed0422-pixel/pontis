@@ -193,11 +193,8 @@ class QuestionChoice(models.Model):
     def __str__(self):
         return self.text
     
-@receiver(post_save, sender=User)
-def create_profile(sender, instance, created, **kwargs):
-    if created:
-        UserProfile.objects.create(user=instance)
+class CurriculumImport(models.Model):
+    data = models.TextField()
 
-@receiver(post_save, sender=User)
-def save_profile(sender, instance, **kwargs):
-    instance.userprofile.save()
+    def __str__(self):
+        return "Curriculum Import"
