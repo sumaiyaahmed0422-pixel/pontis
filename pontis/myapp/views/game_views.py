@@ -589,7 +589,7 @@ def submit_answer(request):
         return JsonResponse({
             "correct": correct,
             "message": "Answer received",
-            "explanation": question.explanation
+            "explanation": question.explanation,
             "points": points_earned,
         })
 
