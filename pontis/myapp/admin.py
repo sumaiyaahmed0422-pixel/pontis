@@ -8,7 +8,8 @@ from .models import (
     UserLanguageProgress,
     Question,
     QuestionChoice,
-    CurriculumImport
+    CurriculumImport,
+    StoreItem
 )
 import json
 from .forms import FlashcardAdminForm
@@ -136,3 +137,21 @@ class CurriculumImportAdmin(admin.ModelAdmin):
                     "explanation": item.get("explanation", "")
                 }
             )
+
+
+@admin.register(StoreItem)
+class StoreItemAdmin(admin.ModelAdmin):
+    list_display = (
+        "id",
+        "name",
+        "price",
+        "reward_field",
+        "reward_amount",
+        "active",
+    )
+
+    list_filter = ("active", "reward_field")
+
+    search_fields = ("name",)
+
+    readonly_fields = ("id",)

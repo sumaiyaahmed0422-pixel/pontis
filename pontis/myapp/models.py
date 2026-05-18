@@ -198,3 +198,28 @@ class CurriculumImport(models.Model):
 
     def __str__(self):
         return "Curriculum Import"
+    
+
+# models.py
+
+class StoreItem(models.Model):
+    name = models.CharField(max_length=100)
+
+    description = models.TextField(blank=True)
+
+    price = models.PositiveIntegerField()
+
+    reward_field = models.CharField(max_length=100)
+
+    reward_amount = models.PositiveIntegerField(default=1)
+
+    image = models.ImageField(
+        upload_to="store_items/",
+        blank=True,
+        null=True
+    )
+
+    active = models.BooleanField(default=True)
+
+    def __str__(self):
+        return self.name

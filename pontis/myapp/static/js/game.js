@@ -35,10 +35,15 @@ const phaserConfig = {
     }
 };
 
-let currentScore = 0;
-let questionCount = 0;
-let totalQuestions = 10;
-let gameOver = false;
+let gameState = {
+    score: 0,
+    questionCount: 0,
+    totalQuestions: 10,
+    gameOver: false,
+    isQuestionActive: false,
+    selectedAnswer: null,
+    currentQuestion: null
+};
 
 const game = new Phaser.Game(phaserConfig);
 
@@ -226,72 +231,49 @@ let selectedAnswer = null;
 
 function resumeGame() {
     document.getElementById("question-overlay").style.display = "none";
-    document.querySelector("button[onclick='submitSelectedAnswer()']").disabled = false;
-
-    if (document.getElementById("question-overlay").dataset.locked === "true") {
-        document.getElementById("question-overlay").dataset.locked = "false";
-    }
+    document.getElementById("feedback-box").innerHTML = "";
 
     const scene = game.scene.scenes[0];
+
     scene.physics.resume();
     scene.isQuestionActive = false;
+
+    gameState.isQuestionActive = false;
+
     scene.player.clearTint();
-
-    if (scene.activePillar) {
-        const pushX = scene.furthestPillarX + gameOptions.minPillarGap;
-        const pushY = 640 - scene.activePillar.pillarData.height;
-        scene.activePillar.x = pushX;
-        scene.activePillar.y = pushY;
-        scene.activePillar.body.x = pushX;
-        scene.activePillar.body.y = pushY;
-        scene.activePillar = null;
-    }
-
-    selectedAnswer = null;
-    document.getElementById("choices-container").innerHTML = "";
-    document.getElementById("feedback-box").innerHTML = "";
 }
 
 // populating the UI with question data from API endpoint
 
 async function getQuestion() {
-    const params = new URLSearchParams(window.location.search);
+    if (gameState.isQuestionActive) return;
 
+    const params = new URLSearchParams(window.location.search);
     const lessonId = params.get("lesson_id");
     const moduleId = params.get("module_id");
 
-    let url;
+    let url = "/get-question/";
 
-    if (lessonId && lessonId !== "null") {
-        url = `/get-question/?lesson_id=${lessonId}`;
-    } else if (moduleId && moduleId !== "null") {
-        url = `/get-question/?module_id=${moduleId}`;
-    } else {
-        console.error("No valid lesson_id or module_id found");
-        return;
-    }
-
-    console.log("FETCHING:", url);
+    if (lessonId) url += `?lesson_id=${lessonId}`;
+    else if (moduleId) url += `?module_id=${moduleId}`;
+    else return;
 
     const res = await fetch(url);
     const data = await res.json();
 
-    currentQuestion = data;
+    gameState.currentQuestion = data;
     showQuestion(data);
-
 }
 
 function showQuestion(data) {
-    document.getElementById("question-counter").innerText =
-        `Question ${questionCount + 1} / ${totalQuestions}`;
-    const overlay = document.getElementById("question-overlay");
-    const questionText = document.getElementById("question-text");
-    const topicLine = document.getElementById("topic-line");
-    const choicesContainer = document.getElementById("choices-container");
+    gameState.isQuestionActive = true;
+    gameState.selectedAnswer = null;
 
-    overlay.style.display = "block";
-    questionText.innerText = data.prompt;
-    choicesContainer.innerHTML = "";
+    document.getElementById("question-overlay").style.display = "block";
+    document.getElementById("question-text").innerText = data.prompt;
+
+    const container = document.getElementById("choices-container");
+    container.innerHTML = "";
 
     data.choices.forEach(choice => {
         const label = document.createElement("label");
@@ -303,72 +285,66 @@ function showQuestion(data) {
         input.value = choice;
 
         input.onclick = () => {
-            selectedAnswer = choice;
+            gameState.selectedAnswer = choice;
         };
 
         label.appendChild(input);
         label.appendChild(document.createTextNode(choice));
-
-        choicesContainer.appendChild(label);
+        container.appendChild(label);
     });
+
+    document.getElementById("question-counter").innerText =
+        `Question ${gameState.questionCount + 1} / ${gameState.totalQuestions}`;
 }
 
 async function submitSelectedAnswer() {
-    if (!selectedAnswer) return alert("Select an answer!");
-
-    const res = await fetch('/submit-answer/', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'X-CSRFToken': getCSRFToken()
-        },
-        body: JSON.stringify({
-            question_id: currentQuestion.id,
-            selected_answer: selectedAnswer
-        })
-    });
-
-    document.querySelector("button[onclick='submitSelectedAnswer()']").disabled = true;
-    document.getElementById("question-overlay").dataset.locked = "true";
-
-    const result = await res.json();
-    const feedbackBox = document.getElementById("feedback-box");
-
-    if (result.correct) {
-        currentScore += result.points;
-        feedbackBox.innerHTML = `
-            <div class="feedback-box feedback-correct">
-                Correct! +${result.points} points
-            </div>
-            <div class="explanation-box">
-                ${result.explanation}
-            </div>
-        `;
-    } else {
-        feedbackBox.innerHTML = `
-            <div class="feedback-box feedback-wrong">
-                Incorrect
-            </div>
-            <div class="explanation-box">
-                ${result.explanation}
-            </div>
-        `;
-    }
-
-    if (questionCount + 1 >= totalQuestions) {
-        gameOver = true;
-
-        const scene = game.scene.scenes[0];
-        scene.physics.pause();
-
-        document.getElementById("question-overlay").style.display = "none";
-
-        finishGame();
+    if (!gameState.selectedAnswer) {
+        alert("Select an answer!");
         return;
     }
 
-    questionCount++;
+    const res = await fetch("/submit-answer/", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": getCSRFToken()
+        },
+        body: JSON.stringify({
+            question_id: gameState.currentQuestion.id,
+            selected_answer: gameState.selectedAnswer
+        })
+    });
 
+    const result = await res.json();
+    const box = document.getElementById("feedback-box");
+
+    if (result.correct) {
+        gameState.score += result.points;
+
+        box.innerHTML = `
+            <div class="feedback-box feedback-correct">
+                Correct! +${result.points} points
+            </div>
+            <div class="explanation-box">${result.explanation}</div>
+        `;
+    } else {
+        box.innerHTML = `
+            <div class="feedback-box feedback-wrong">
+                Incorrect
+            </div>
+            <div class="explanation-box">${result.explanation}</div>
+        `;
+    }
+
+    document.querySelector("button[onclick='submitSelectedAnswer()']").disabled = true;
+
+    // END GAME CHECK
+    gameState.questionCount++;
+
+    if (gameState.questionCount >= gameState.totalQuestions) {
+        await finishGame();
+        return;
+    }
 }
 
 async function endGame() {
@@ -387,29 +363,21 @@ async function endGame() {
 }
 
 async function finishGame() {
-    console.log("FINISH GAME CALLED");
-    const res = await fetch('/end-game/', {
-        method: 'POST',
+    const res = await fetch("/end-game/", {
+        method: "POST",
         headers: {
-            'Content-Type': 'application/json',
-            'X-CSRFToken': getCSRFToken()
+            "Content-Type": "application/json",
+            "X-CSRFToken": getCSRFToken()
         },
         body: JSON.stringify({
-            score: currentScore,
+            score: gameState.score,
             lesson_id: new URLSearchParams(window.location.search).get("lesson_id")
         })
     });
 
     const data = await res.json();
 
-    // update LP in ui
-    const lpEl = document.getElementById("lp-display");
-    if (lpEl) {
-        lpEl.innerText = data.lp;
-    }
-
     alert(`Game finished! You earned ${data.final_score} LP`);
-
     window.location.href = "/lessons/";
 }
 

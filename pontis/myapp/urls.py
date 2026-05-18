@@ -18,6 +18,6 @@ urlpatterns = [
     path("submit-answer/", game_views.submit_answer, name="submit_answer"),
     path("unlock-language/", main_views.unlock_language, name="unlock_language"),
     path("store/", main_views.store, name="store"),
-    path("store/buy-blueprint/", main_views.buy_blueprint, name="buy_blueprint"),
+    path("store/buy/", main_views.buy_item, name="buy_item"),
     path("ajax/load-lessons/", main_views.load_lessons, name="ajax_load_lessons"),
 ]

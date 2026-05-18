@@ -15,7 +15,8 @@ from ..models import (
     Module,
     Lesson,
     Question,
-    QuestionChoice
+    QuestionChoice,
+    StoreItem
 )
 
 STAGES = [
@@ -326,7 +327,8 @@ def play_game(request):
         ).prefetch_related("choices")
 
         return render(request, "play.html", {
-            "id": lesson_id,
+            "lesson_id": lesson_id,
+            "module_id": None
         })
 
     # -------------------------
@@ -339,30 +341,11 @@ def play_game(request):
         ).prefetch_related("choices")
 
         return render(request, "play.html", {
-            "id": module_id,
+            "lesson_id": None,
+            "module_id": module_id
         })
 
     return redirect("lessons")
-
-
-@login_required
-def end_game(request):
-    total_score = request.session.get("game_score", 0)
-
-    progress = UserLanguageProgress.objects.filter(
-        user=request.user,
-        active=True
-    ).first()
-
-    if not progress:
-        return JsonResponse({"error": "No active language"}, status=400)
-
-    progress.lp += total_score
-    progress.save()
-
-    request.session["game_score"] = 0
-
-    return JsonResponse({"final_score": total_score})
 
 @login_required
 def end_game(request):
@@ -550,26 +533,54 @@ def add_lp(request):
 def store(request):
     profile = request.user.userprofile
 
+    items = StoreItem.objects.filter(active=True)
+
     return render(request, "store.html", {
         "profile": profile,
-        "blueprint_price": 50,
+        "items": items,
     })
 
 
 @require_POST
 @login_required
-def buy_blueprint(request):
+def buy_item(request, item_id):
     profile = request.user.userprofile
-    PRICE = 50
 
-    if profile.lumber < PRICE:
-        return JsonResponse({"success": False, "error": "Not enough lumber."})
+    item = get_object_or_404(
+        StoreItem,
+        id=item_id,
+        active=True
+    )
 
-    profile.lumber -= PRICE
-    profile.blueprints += 1
+    if profile.lumber < item.price:
+        return JsonResponse({
+            "success": False,
+            "error": "Not enough lumber."
+        })
+
+    # spend lumber
+    profile.lumber -= item.price
+
+    # dynamically reward profile field
+    current_value = getattr(profile, item.reward_field, None)
+
+    if current_value is None:
+        return JsonResponse({
+            "success": False,
+            "error": "Invalid reward field."
+        })
+
+    setattr(
+        profile,
+        item.reward_field,
+        current_value + item.reward_amount
+    )
+
     profile.save()
 
-    return JsonResponse({"success": True})
+    return JsonResponse({
+        "success": True
+    })
 
 
 def load_lessons(request):
