@@ -1,23 +1,76 @@
-/* login.css */
+/* LOGIN PAGE */
 
-/* Smooth shadow for the card */
-.card {
-    border-radius: 12px;
-    background-color: #ffffff;
+/* Background */
+body {
+    background-color: #f5f2e6; /* cream */
+    font-family: Arial, sans-serif;
 }
 
-/* Inputs full width and slightly larger font */
+/* Card */
+.card {
+    background-color: #82ADFE !important;
+    border: 2px solid #000 !important;
+    box-shadow: 6px 6px 0px #000 !important;
+    border-radius: 0 !important;
+}
+
+/* Title */
+.card h2 {
+    color: #000;
+    font-weight: bold;
+}
+
+/* Inputs */
 .card input {
     width: 100%;
     padding: 10px;
     font-size: 1rem;
-    margin-bottom: 10px;
-    border-radius: 6px;
-    border: 1px solid #ccc;
+    margin-bottom: 12px;
+
+    /* My style */
+    border: 2px solid #000;
+    border-radius: 0;
+    box-shadow: 3px 3px 0px #000;
 }
 
-/* Button hover effect */
+.card input:focus {
+    outline: none;
+    box-shadow: 3px 3px 0px #000;
+}
+
+/* Button  */
+.btn-primary {
+    background-color: #209e85 !important;
+    border: 2px solid #000 !important;
+    box-shadow: 4px 4px 0px #000 !important;
+    color: #ffffff !important;
+    font-weight: bold;
+    border-radius: 0 !important;
+}
+
+/* Button click feel */
+.btn-primary:active {
+    box-shadow: 1px 1px 0px #000 !important;
+    transform: translate(3px, 3px);
+}
+
 .btn-primary:hover {
-    background-color: #0056b3;
-    border-color: #0056b3;
+    background-color: #11856e !important;
+    border-color: #000 !important;
+}
+
+/* Signup link */
+a {
+    color: #000;
+    font-weight: bold;
+    text-decoration: underline;
+}
+
+/* Error message */
+.alert-danger {
+    background-color: #ff6b6b;
+    border: 2px solid #000;
+    color: #000;
+    box-shadow: 4px 4px 0px #000;
+    border-radius: 0;
 }
