@@ -7,158 +7,156 @@
 {#  - Full evolution path from Egg → Butterfly             #}
 
 {% extends "base.html" %}
-
-{# Enables use of Django static files like images and CSS #}
 {% load static %}
-
-{# Title that appears in the browser tab #}
 {% block title %}PROGRESS{% endblock %}
 
 {% block content %}
-
-{# Page-specific stylesheet for the progress page #}
 <link rel="stylesheet" href="{% static 'css/progress.css' %}">
 
-{# Main container for the progress dashboard #}
-<div class="progress-container">
+<!-- CSRF token for AJAX -->
+{% csrf_token %}
 
-    {# Page heading #}
-    <h1 class="page-title">Your Progress</h1>
+<!-- TITLE -->
+<h1 class="page-title">Your Progress</h1>
 
-    {# Displays the user's current evolution stage with icon #}
-    <div class="stats-grid">
-        <div class="stat-card stage-card">
-            <div class="stat-header">
-                <h3>Stage</h3>
-            </div>
-            <img src="{% static 'icons/egg.png' %}" class="stat-icon">
-            <p>Egg</p>
-        </div>
-    </div>
+<!-- =========================
+        LANGUAGE PROGRESSION
+========================== -->
+<div class="section-card">
 
-    {# ================================================ #}
-    {#                Statistics Section                #}
-    {#  Shows key player stats retrieved from the view  #}
-    {# ================================================ #}
-    
-    <div class="stats-grid">
-        
-        {# Total Learning Points earned by the player #}
-        <div class="stat-card">
-            
-            <div class="stat-header">
-                <img src="{% static 'icons/lp.png' %}" class="stat-icon">
-                <h3>Total LP</h3>
-            </div>
+    <!-- DROPDOWN -->
+    <select class="language-dropdown" id="languageSelect">
+        {% for lang, data in languages.items %}
+            {% if data.unlocked %}
+                <option value="{{ lang }}" {% if data.selected %}selected{% endif %}>
+                    {{ lang }}
+                </option>
+            {% endif %}
+        {% endfor %}
+    </select>
 
-            <p>{{ total_lp }}</p>
+    <!-- STAGE + LP CARDS -->
+    <div class="card-row">
 
+        <div class="custom-card stage-card">
+            <img src="{% static stage_icon %}">
+            <p>Stage</p>
+            <h3>{{ stage_name }}</h3>
         </div>
 
-        {# Lumber resource used in the game system #}
-        <div class="stat-card">
-            
-            <div class="stat-header">
-                <img src="{% static 'icons/lumber.png' %}" class="stat-icon">
-                <h3>Lumber</h3>
-            
-            </div>
-            
-            <p>{{ lumber }}</p>
-
-        </div>
-
-        {# Blueprint resource used for unlocking languages #}
-        <div class="stat-card">
-            
-            <div class="stat-header">
-                <img src="{% static 'icons/blueprint.png' %}" class="stat-icon">
-                <h3>Blueprints</h3>
-            
-            </div>
-            
-            <p>{{ blueprints }}</p>
-
-        </div>
-
-        {# Currently selected language being learned #}
-        <div class="stat-card">
-            
-            <div class="stat-header">
-                <img src="{% static 'icons/language.png' %}" class="stat-icon">
-                <h3>Language</h3>
-            </div>
-            
-            <p>{{ active_language }}</p>
-
+        <div class="custom-card lp-card">
+            <img src="{% static 'icons/lp.png' %}">
+            <p>LP</p>
+            <h3>{{ total_lp }}</h3>
         </div>
 
     </div>
 
-    {# ========================================== #}
-    {#         Evolution Progress Section         #}
-    {#    Shows progress toward the next stage    #}
-    {# ========================================== #}
-    
-    <div class="evolution-progress">
+    <!-- PROGRESS BAR -->
+    <div class="progress-section">
 
-        {# Displays the next evolution target stage #}
-        <h3>Evolution Progress → Caterpillar</h3>
-
-        {# Progress bar filled dynamically using progress_percent variable #}
         <div class="progress-bar">
             <div class="progress-fill" style="width: {{ progress_percent }}%;"></div>
         </div>
 
-        {# Shows numeric progress toward the next stage #}
-        <small>{{ total_lp }} / {{ next_stage_lp }} LP</small>
+        <p class="progress-text">
+            {{ total_lp }} / {{ next_stage_lp }} LP → {{ next_stage_name }}
+        </p>
 
     </div>
 
-    {# ========================================== #}
-    {#           Evolution Path Section           #}
-    {#    Shows the full progression of stages    #}
-    {# ========================================== #}
-    
-    <div class="evolution-path">
+    <!-- EVOLUTION PATH -->
+    <div class="evolution-card">
 
         <h3>Evolution Path</h3>
 
-        {# Horizontal display of all evolution stages #}
-        <div class="stage-path">
+        <div class="evolution-table">
 
-            {# Stage 1: Egg (starting stage) #}
-            <div class="stage-node">
-                <img src="{% static 'icons/egg.png' %}">
-                <p>Egg</p>
-                <small>0 LP</small>
-            </div>
+            {% for stage in stages %}
+                <div class="row 
+                    {% if stage.name == stage_name %}active-stage{% endif %}
+                ">
+                    <img src="{% static stage.icon %}">
+                    <span>{{ stage.name }}</span>
+                    <span>{{ stage.lp_required }} LP</span>
+                </div>
+            {% endfor %}
 
-            {# Stage 2: Caterpillar #}
-            <div class="stage-node">
-                <img src="{% static 'icons/caterpillar.png' %}">
-                <p>Caterpillar</p>
-                <small>5000 LP</small>
-            </div>
+        </div>
+    </div>
 
-            {# Stage 3: Cocoon #}
-            <div class="stage-node">
-                <img src="{% static 'icons/cocoon.png' %}">
-                <p>Cocoon</p>
-                <small>7500 LP</small>
-            </div>
+</div>
 
-            {# Final Stage: Butterfly #}
-            <div class="stage-node">
-                <img src="{% static 'icons/butterfly.png' %}">
-                <p>Butterfly</p>
-                <small>10000 LP</small>
-            </div>
 
+<!-- =========================
+        USER CURRENCY
+========================== -->
+
+<h2 class="section-title">Your Currency</h2>
+<div class="section-card">
+
+    
+    <div class="card-row">
+
+        <div class="custom-card lumber-card">
+            <img src="{% static 'icons/lumber.png' %}">
+            <p>Lumber</p>
+            <h3>{{ lumber }}</h3>
+        </div>
+
+        <div class="custom-card blueprint-card">
+            <img src="{% static 'icons/blueprint.png' %}">
+            <p>Blueprints</p>
+            <h3>{{ blueprints }}</h3>
         </div>
 
     </div>
 
 </div>
+
+<!-- =========================
+        AJAX SCRIPT
+========================== -->
+<script>
+const languageSelect = document.getElementById("languageSelect");
+const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+languageSelect.addEventListener("change", async () => {
+    const lang = languageSelect.value;
+
+    const response = await fetch("{% url 'set_language' %}", {
+        method: "POST",
+        headers: {
+            "X-CSRFToken": csrfToken,
+            "Content-Type": "application/x-www-form-urlencoded"
+        },
+        body: `language=${lang}`
+    });
+
+    const data = await response.json();
+
+    if (data.success) {
+        // Update stage card
+        document.querySelector(".stage-card h3").textContent = data.stage_name;
+        document.querySelector(".stage-card img").src = "{% static '' %}" + data.stage_icon;
+
+        // Update LP card
+        document.querySelector(".lp-card h3").textContent = data.lp;
+
+        // Update progress bar
+        document.querySelector(".progress-fill").style.width = data.progress_percent + "%";
+
+        // Update progress text
+        document.querySelector(".progress-text").textContent =
+            `${data.lp} / ${data.next_stage_lp} LP → ${data.next_stage_name}`;
+
+        // Optionally update blueprint display
+        document.querySelector(".blueprint-card h3").textContent = data.blueprints;
+    } else {
+        alert(data.error);
+    }
+});
+</script>
+
 
 {% endblock %}
