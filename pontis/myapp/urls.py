@@ -2,11 +2,15 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
-    path("", views.home, name = "home"),  
+    path("", views.home, name="home"),
+    path("set-language/", views.set_language, name="set_language"),
     path("lessons/", views.lessons, name="lessons"),
     path("game/", views.game_page, name="game"),
+    path("game/practice/", views.practice_question, name="practice"),
+    path("game/play/", views.play_game, name="play_game"),
     path("progress/", views.progress, name="progress"),
-    path('game/', views.game_page, name='game'),
-    path('game/practice/', views.practice_question, name='practice'),
-    path('game/start/', views.start_game, name='start_game'),
+    path("settings/", views.settings, name="settings"),
+    path("collect-welcome-bonus/", views.collect_welcome_bonus, name="collect_welcome_bonus"),
+    path("collect-daily-bonus/", views.collect_daily_bonus, name="collect_daily_bonus"),
+    path('select-language/', views.select_language, name='select_language'),
 ]

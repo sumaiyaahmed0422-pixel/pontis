@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}GAME{% endblock %}
+
+{% block content %}
+
+<title>Play Game</title>
+
+  <!-- phaser canvas!! --> 
+<div id="game"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/phaser@3/dist/phaser.min.js"></script>
+
+<script src="{% static 'js/game.js' %}"></script>
+
+<div id="question-overlay" style="display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 20px; border: 4px solid #5A9E3A; z-index: 100; text-align: center; font-family: sans-serif;">
+    <h2>Placeholder Question</h2>
+    <p>Did it work?</p>
+    <button onclick="resumeGame()">Yes, continue!</button>
+</div>
+
+
+{% endblock %}
