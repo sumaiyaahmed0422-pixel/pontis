@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Select Language{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/home.css' %}">
+<link rel="stylesheet" href="{% static 'css/select_language.css' %}">
+
+<div class="select-language-wrapper">
+
+    <!-- SPACE TOP -->
+    <div class="spacer" style="height: 20px;"></div>
+
+    <!-- BACK BUTTON -->
+    <div class="top-bar">
+        <a href="/" class="back-btn">← Back</a>
+    </div>
+
+    <!-- TITLE -->
+    <div class="card hero-card store-title">
+        <h1>Select Language</h1>
+    </div>
+
+    <div class="spacer" style="height: 20px;"></div>
+
+    <!-- BLUEPRINTS CARD -->
+    <div class="card blueprints-card">
+        <img src="{% static 'icons/blueprint.png' %}" alt="Blueprint Icon">
+        <span>{{ profile.blueprints }} Blueprints</span>
+    </div>
+
+    <div class="spacer" style="height: 30px;"></div>
+
+    <!-- LANGUAGE CARDS -->
+    <div class="language-cards-container">
+        {% for lang, info in languages.items %}
+        <div class="language-card {% if info.selected %}selected{% elif info.unlocked %}bought{% else %}locked{% endif %}">
+            <h3>{{ lang }}</h3>
+
+            {% if info.selected %}
+                <a href="/lessons/" class="card-btn selected-btn">Go to Lessons</a>
+            {% elif info.unlocked %}
+                <button class="card-btn bought-btn" data-lang="{{ lang }}">Select</button>
+            {% else %}
+                <button class="card-btn locked-btn" data-lang="{{ lang }}">
+                    {% if profile.blueprints > 0 %}1 Blueprint{% else %}Locked{% endif %}
+                </button>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- ========================== -->
+<!-- MODALS                     -->
+<!-- ========================== -->
+
+<!-- BUY LANGUAGE MODAL -->
+<div id="buyLanguageModal" class="modal centered-modal">
+    <div class="modal-content">
+        <h3>Unlock Language</h3>
+        <p id="buyLangText"></p>
+
+        <div id="buyLangActions">
+            <button id="confirmBuyBtn">Buy</button>
+            <button onclick="closeModal('buyLanguageModal')">Cancel</button>
+        </div>
+
+        <div id="notEnoughActions" style="display:none;">
+            <button onclick="closeModal('buyLanguageModal')">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- FIRST LANGUAGE BONUS MODAL -->
+<div id="firstLanguageBonusModal" class="modal centered-modal">
+    <div class="modal-content">
+        <h3>First Language Bonus!</h3>
+        <p>Congratulations! You received 500 LP for selecting your first language.</p>
+        <button onclick="closeModal('firstLanguageBonusModal')">Collect</button>
+    </div>
+</div>
+
+<!-- LANGUAGE SELECTED MODAL -->
+<div id="langAcquiredModal" class="modal centered-modal">
+    <div class="modal-content">
+        <h3>Language Selected!</h3>
+        <p id="langAcquiredText"></p>
+        <button onclick="closeModal('langAcquiredModal')">Close</button>
+    </div>
+</div>
+
+<script>
+const csrfToken = "{{ csrf_token }}";
+let selectedLang = null;
+
+// CLOSE MODAL + RELOAD
+function closeModal(id) {
+    const modal = document.getElementById(id);
+    if (modal) modal.style.display = "none";
+    location.reload();
+}
+
+// HANDLE CARD BUTTONS
+document.querySelectorAll(".card-btn").forEach(btn => {
+    btn.addEventListener("click", async () => {
+        const lang = btn.dataset.lang;
+        const locked = btn.classList.contains("locked-btn");
+        const bought = btn.classList.contains("bought-btn");
+
+        // ==========================
+        // LOCKED → OPEN BUY MODAL
+        // ==========================
+        if (locked) {
+            selectedLang = lang;
+
+            const modal = document.getElementById("buyLanguageModal");
+            const text = document.getElementById("buyLangText");
+            const buyActions = document.getElementById("buyLangActions");
+            const notEnoughActions = document.getElementById("notEnoughActions");
+
+            const blueprints = {{ profile.blueprints }};
+
+            if (blueprints >= 1) {
+                text.innerText = `Use 1 blueprint to unlock ${lang}? (You have ${blueprints})`;
+                buyActions.style.display = "block";
+                notEnoughActions.style.display = "none";
+            } else {
+                text.innerText = `Not enough blueprints to unlock ${lang}.`;
+                buyActions.style.display = "none";
+                notEnoughActions.style.display = "block";
+            }
+
+            modal.style.display = "flex";
+        }
+
+        // ==========================
+        // BOUGHT → SELECT LANGUAGE
+        // ==========================
+        else if (bought) {
+            const formData = new FormData();
+            formData.append("language", lang);
+
+            const resp = await fetch("{% url 'set_language' %}", {
+                method: "POST",
+                headers: { "X-CSRFToken": csrfToken },
+                body: formData
+            });
+
+            const data = await resp.json();
+
+            if (data.success) {
+                if (data.new_user_bonus) {
+                    document.getElementById("firstLanguageBonusModal").style.display = "flex";
+                } else {
+                    document.getElementById("langAcquiredText").innerText = `${lang} selected!`;
+                    document.getElementById("langAcquiredModal").style.display = "flex";
+                }
+            } else {
+                alert(data.error);
+            }
+        }
+    });
+});
+
+// ==========================
+// CONFIRM BUY (UNLOCK ONLY)
+// ==========================
+document.getElementById("confirmBuyBtn")?.addEventListener("click", async () => {
+    if (!selectedLang) return;
+
+    const formData = new FormData();
+    formData.append("language", selectedLang);
+
+    const resp = await fetch("{% url 'unlock_language' %}", {
+        method: "POST",
+        headers: { "X-CSRFToken": csrfToken },
+        body: formData
+    });
+
+    const data = await resp.json();
+
+    if (data.success) {
+        // ONLY unlock → no popups
+        closeModal("buyLanguageModal");
+    } else {
+        alert(data.error);
+    }
+});
+</script>
+
+{% endblock %}
