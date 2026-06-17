@@ -3,62 +3,336 @@
 {% block title %}LESSONS{% endblock %}
 
 {% block content %}
-
 <link rel="stylesheet" href="{% static 'css/lessons.css' %}">
 
-<!-- instead of applying style globally, using a wrapper for the page style-->
 <div class="page-wrapper"> 
-
-  <h1>Lessons</h1>
-  <div class="app-container">
+  <div class="main-lessons-bar">
+    <h1>Lessons</h1>
+  </div>
   
-    <!-- A. Progress Bar -->
-    <div class="progress-bar-container">
-      <div class="progress-fill"></div>
+  <div class="category-bar">
+    <div class="language-btn">{{ language.title }}</div>
+  </div>
+
+  <div class="module-nav">
+    {% for module in modules %}
+      <button class="module-link" data-module="{{ forloop.counter0 }}">
+        {{ module.title }}
+      </button>
+    {% endfor %}
+  </div>
+
+  <div class="sub-lesson-nav">
+    {% for module in modules %}
+      {% for lesson in module.lessons.all %}
+        <button 
+          class="lesson-link {% if forloop.parentloop.first and forloop.first %}active{% endif %}"
+          data-module="{{ forloop.parentloop.counter0 }}"
+          data-lesson="{{ forloop.counter0 }}"        
+        >
+          {{ lesson.title }}
+        </button>
+      {% endfor %}
+    {% endfor %}
+  </div>
+
+  <div class="progress-wrapper">
+    <div class="progress-bar">
+      <div class="progress-fill" id="progress-fill"></div>
     </div>
+    <div class="progress-text" id="progress-text"></div>
+  </div>
 
-
-    <!-- B. Display Card -->
-    <div class="card-scene">
-      <div class="card">
-        <!-- Front of card -->
-        <div class="card-face card-front">
-          <h1 class="main-text">Hola</h1>
-        
-          <!-- C. Display Answer -->
-          <div class="answer-box">OH-lah</div>
-        </div>
-      
-        <!-- Back of card (visible on hover) -->
-        <div class="card-face card-back">
-          <h1 class="main-text">Hello</h1>
-          <div class="translation-text">Greeting used in Spanish</div>
+  <div class="app-container">
+    <!-- SINGLE CARD -->
+    <div id="card-container">
+      <div class="card-scene">
+        <div class="card" id="card">
+          <div class="card-face card-front">
+            <h1 class="main-text" id="front-text"></h1>
+            <div id="audio-container"></div>
+            <div class="answer-box">Flip!</div>
+          </div>
+          <div class="card-face card-back">
+            <h1 class="main-text" id="back-text"></h1>
+            <div class="answer-box">Back</div>
+          </div>
         </div>
       </div>
     </div>
 
+    <div class="controls-container">
+      <button class="btn-prev">PREV</button>
+      <button class="btn-next" id="next-btn">NEXT</button>
+      <button class="btn-test" id="test-btn">TEST YOUR KNOWLEDGE</button>
+    </div>
   </div>
-
-  <div class="controls-container">
-    <!-- E. Navigation Previous -->
-    <button class="btn-prev">&larr; PREV</button>
-
-    <!-- D. Progress Questions -->
-    
-
-    <!-- F. Navigation Next -->
-    <button class="btn-next">NEXT &rarr;</button>
-  </div>
-
 </div>
 
-<!-- JS for the flashcard to flip only when clicked, using "flipped" class -->
 <script>
-  const card = document.querySelector('.card');
+  // -----------------------
+  // DATA FROM DJANGO
+  // -----------------------
+  const lessons = {{ lessons_json|safe }};
 
-  card.addEventListener('click', () => {
-    card.classList.toggle('flipped');
+  // -----------------------
+  // STATE (from URL)
+  // -----------------------
+  const urlParams = new URLSearchParams(window.location.search);
+
+  let currentModule = parseInt(urlParams.get("module")) || 0;
+  let currentLesson = parseInt(urlParams.get("lesson")) || 0;
+  let currentIndex = parseInt(urlParams.get("card")) || 0;
+
+  const lessonLinks = document.querySelectorAll('.lesson-link');
+  const moduleLinks = document.querySelectorAll('.module-link');
+  const cardEl = document.getElementById("card");
+
+  // -----------------------
+  // SAFETY (prevent crashes)
+  // -----------------------
+  function clampState() {
+    if (!lessons[currentModule]) currentModule = 0;
+
+    if (!lessons[currentModule].lessons[currentLesson]) {
+      currentLesson = 0;
+    }
+
+    const cards = lessons[currentModule].lessons[currentLesson].flashcards;
+
+    if (!cards[currentIndex]) currentIndex = 0;
+  }
+
+  // -----------------------
+  // URL SYNC
+  // -----------------------
+  function updateURL() {
+    const params = new URLSearchParams();
+    params.set("module", currentModule);
+    params.set("lesson", currentLesson);
+    params.set("card", currentIndex);
+
+    const newUrl = `${window.location.pathname}?${params.toString()}`;
+    window.history.replaceState({}, "", newUrl);
+  }
+
+  function updateProgress() {
+    const lesson = lessons[currentModule].lessons[currentLesson];
+    const total = lesson.flashcards.length;
+
+    const current = Math.min(currentIndex + 1, total);
+    const percent = total === 0 ? 0 : (current / total) * 100;
+
+    document.getElementById("progress-fill").style.width = `${percent}%`;
+
+    document.getElementById("progress-text").textContent =
+      total === 0 ? "No cards" : `${current} / ${total}`;
+  }
+
+
+  function updateTestButton() {
+    const lesson = lessons[currentModule].lessons[currentLesson];
+    const testBtn = document.getElementById("test-btn");
+
+    if (currentIndex === lesson.flashcards.length - 1) {
+      testBtn.style.display = "inline-block";
+    } else {
+      testBtn.style.display = "none";
+    }
+  }
+
+
+  // -----------------------
+  // RENDER
+  // -----------------------
+  function renderCard() {
+    clampState();
+
+    const lesson = lessons[currentModule].lessons[currentLesson];
+
+    const frontEl = document.getElementById("front-text");
+    const backEl = document.getElementById("back-text");
+    const audioContainer = document.getElementById("audio-container");
+
+    if (!lesson.flashcards.length) {
+      frontEl.textContent = "No cards";
+      backEl.textContent = "";
+      audioContainer.innerHTML = "";
+      return;
+    }
+
+    const card = lesson.flashcards[currentIndex];
+
+    frontEl.textContent = card.front;
+    backEl.textContent = card.back;
+
+    // AUDIO LOGIC
+    audioContainer.innerHTML = "";
+
+    if (card.audio) {
+      audioContainer.innerHTML = `
+        <button id="play-audio">🔊 Play</button>
+        <audio id="audio-player" src="${card.audio}"></audio>
+      `;
+
+      document.getElementById("play-audio").onclick = () => {
+        document.getElementById("audio-player").play();
+      };
+    }
+
+    cardEl.classList.remove("flipped");
+
+    updateActiveTab();
+    updateURL();
+    updateProgress();
+    updateTestButton();
+  }
+
+  // -----------------------
+  // ACTIVE STATES
+  // -----------------------
+  function updateActiveTab() {
+    moduleLinks.forEach(btn => {
+      btn.classList.toggle(
+        "active",
+        parseInt(btn.dataset.module) === currentModule
+      );
+    });
+    
+    lessonLinks.forEach(link => {
+      const m = parseInt(link.dataset.module);
+      const l = parseInt(link.dataset.lesson);
+      
+      link.style.display = (m === currentModule) ? "inline-block" : "none";
+
+      
+      link.classList.toggle(
+        "active",
+        m === currentModule && l === currentLesson
+      );
+    });
+  }
+
+  // -----------------------
+  // FLIP
+  // -----------------------
+  document.addEventListener('click', (e) => {
+    if (e.target.classList.contains('answer-box')) {
+      cardEl.classList.toggle('flipped');
+    }
   });
+
+  // -----------------------
+  // NEXT BUTTON
+  // -----------------------
+  document.querySelector('.btn-next').addEventListener('click', () => {
+    const lesson = lessons[currentModule].lessons[currentLesson];
+
+    // NEXT CARD
+    if (currentIndex < lesson.flashcards.length - 1) {
+      cardEl.classList.add("flip-up");
+
+      setTimeout(() => {
+        currentIndex++;
+        cardEl.classList.remove("flip-up");
+        renderCard();
+      }, 400);
+
+      return;
+    }
+
+    // LAST CARD → GO TO NEXT LESSON
+    if (currentLesson < lessons[currentModule].lessons.length - 1) {
+      currentLesson++;
+      currentIndex = 0;
+      renderCard();
+      return;
+    }
+
+    // LAST LESSON → NEXT MODULE
+    if (currentModule < lessons.length - 1) {
+      currentModule++;
+      currentLesson = 0;
+      currentIndex = 0;
+      renderCard();
+    }
+  });
+
+  // -----------------------
+  // PREV BUTTON
+  // -----------------------
+  document.querySelector('.btn-prev').addEventListener('click', () => {
+    // previous card
+    if (currentIndex > 0) {
+      cardEl.classList.add("flip-down");
+
+      setTimeout(() => {
+        currentIndex--;
+        cardEl.classList.remove("flip-down");
+        renderCard();
+      }, 400);
+
+      return;
+    }
+
+    // previous lesson
+    if (currentLesson > 0) {
+      currentLesson--;
+      currentIndex = lessons[currentModule].lessons[currentLesson].flashcards.length - 1;
+      renderCard();
+      return;
+    }
+
+    // previous module
+    if (currentModule > 0) {
+      currentModule--;
+      currentLesson = lessons[currentModule].lessons.length - 1;
+      currentIndex = lessons[currentModule].lessons[currentLesson].flashcards.length - 1;
+      renderCard();
+    }
+  });
+
+  // -----------------------
+  // TEST BUTTON
+  // -----------------------
+  document.getElementById('test-btn').addEventListener('click', () => {
+    const lesson = lessons[currentModule].lessons[currentLesson];
+    window.location.href = `/game/play/?lesson_id=${lesson.id}`;
+  });
+
+  // -----------------------
+  // LESSON CLICK
+  // -----------------------
+  lessonLinks.forEach(link => {
+    link.addEventListener('click', () => {
+      const m = parseInt(link.dataset.module);
+      const l = parseInt(link.dataset.lesson);
+
+      currentModule = m;
+      currentLesson = l;
+      currentIndex = 0;
+
+      renderCard();
+    });
+  });
+
+  // -----------------------
+  // MODULE CLICK
+  // -----------------------
+  moduleLinks.forEach(btn => {
+    btn.addEventListener('click', () => {
+      currentModule = parseInt(btn.dataset.module);
+      currentLesson = 0;
+      currentIndex = 0;
+
+      renderCard();
+    });
+  });
+
+  // -----------------------
+  // INIT
+  // -----------------------
+  renderCard();
 </script>
 
 {% endblock %}
