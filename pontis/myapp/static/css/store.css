@@ -1,0 +1,94 @@
+/* ========================= */
+/* STORE PAGE STYLING        */
+/* ========================= */
+
+.store-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Title Card */
+.store-title {
+    text-align: center;
+}
+
+/* Resource Card */
+.resource-card {
+    text-align: center;
+    width: 300px;
+}
+
+.resource-icon {
+    width: 20px;
+    vertical-align: middle;
+    margin-right: 6px;
+}
+
+/* Store Grid */
+.store-grid {
+    display: flex;
+    gap: 30px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+/* Individual Item */
+.store-item {
+    width: 260px;
+    text-align: center;
+    padding: 20px;
+    transition: transform 0.2s ease;
+}
+
+/* Item Image */
+.store-item img {
+    width: 80px;
+    margin-bottom: 10px;
+}
+
+/* Price Text */
+.price {
+    font-weight: bold;
+    margin: 10px 0;
+}
+
+/* Buy Button */
+.buy-btn {
+    padding: 10px 20px;
+    font-weight: bold;
+    border: 2px solid #000;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    background-color: #f5f2e6; /* cream bg */
+    color: #000; /* black text */
+    transition: background-color 0.2s ease;
+}
+
+.buy-btn:hover {
+    background-color: #e0d9c5; /* slightly darker on hover */
+}
+
+/* ========================= */
+/* MODAL BUTTONS             */
+/* ========================= */
+
+#buyBlueprintActions button,
+#notEnoughBlueprintActions button {
+    padding: 10px 20px;
+    font-weight: bold;
+    border: 2px solid #000;
+    background-color: #82ADFE; /* cream bg */
+    color: #000; /* black text */
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: background-color 0.2s ease, color 0.2s ease; /* smooth hover */
+    border-radius: 0; /* sharp corners */
+}
+
+#buyBlueprintActions button:hover,
+#notEnoughBlueprintActions button:hover {
+    background-color: #5d8ae0; /* slightly darker on hover */
+}

@@ -1,0 +1,246 @@
+body {
+    background-color: #f5f2e6;
+    font-family: Arial, sans-serif;
+}
+
+.game-wrapper {
+    width: 100%;
+}
+
+/* =====================
+   SHARED WIDTH SYSTEM
+===================== */
+.content-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+/* =====================
+   TOP ACTIONS
+===================== */
+.top-actions {
+    display: flex;
+    justify-content: space-between;
+    margin: 20px 0;
+}
+
+/* =====================
+   CARDS
+===================== */
+.card {
+    border: 2px solid #000;
+    box-shadow: 6px 6px 0px #000;
+    margin: 20px auto;
+    width: max-content;
+}
+
+.hero-card {
+    background-color: #F4D906;
+    padding: 15px 40px;
+}
+
+.stats-card {
+    background-color: #82ADFE;
+    color: #f5f2e6;
+    padding: 10px 25px;
+}
+
+/* =====================
+   MODULE HEADER
+===================== */
+.module-header {
+    margin-top: 40px;
+    text-align: center;
+}
+
+/* =====================
+   LEVEL GRID
+===================== */
+.levels-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 25px;
+    margin-top: 20px;
+}
+
+/* =====================
+   LEVEL CARD
+===================== */
+.level-card {
+    width: 220px;
+    min-height: 150px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    gap: 8px;
+    padding: 15px;
+
+    border: 2px solid black;
+    box-shadow: 6px 6px 0px black;
+
+    box-sizing: border-box;
+
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+}
+
+/* TEXT */
+.lesson-title {
+    font-size: 14px;
+    text-align: center;
+    margin: 0;
+}
+
+/* STATES */
+.level-card.locked {
+    background: #ccc;
+    pointer-events: none;
+}
+
+.level-card.unlocked {
+    background: #82ADFE;
+    color: #f5f2e6;
+    cursor: pointer;
+}
+
+.level-card.completed {
+    background: #F4D906;
+}
+
+/* =====================
+   HOVER (CARDS ONLY FEEL "LIFT")
+===================== */
+.card:hover,
+.level-card:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 8px 8px 0px black;
+}
+
+.level-card.unlocked:hover {
+    background-color: #6f9efc;
+}
+
+.level-card.locked:hover {
+    transform: none;
+    box-shadow: 6px 6px 0px black;
+    opacity: 0.9;
+}
+
+/* =====================
+   BOSS (FULL WIDTH)
+===================== */
+.boss-row {
+    display: flex;
+    justify-content: center;
+    margin-top: 30px;
+}
+
+.level-card.wide {
+    width: 100%;
+    min-height: 120px;
+}
+
+.level-card.boss {
+    background: #ff6b6b;
+    font-weight: bold;
+}
+
+/* =====================
+   SPACING
+===================== */
+.module-spacer {
+    height: 40px;
+}
+
+/* =====================
+   BUTTONS (ONLY CLICKY ELEMENTS)
+===================== */
+.card-btn {
+    padding: 8px 16px;
+    border: 2px solid #000;
+    font-weight: bold;
+    cursor: pointer;
+    background-color: #f5f2e6;
+
+    transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.1s ease;
+}
+
+/* BUTTON HOVER */
+.card-btn:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0px black;
+}
+
+/* BUTTON CLICK */
+.card-btn:active {
+    transform: translate(1px, 1px);
+    box-shadow: 2px 2px 0px black;
+}
+
+/* =====================
+   BOTTOM BACK BUTTON
+===================== */
+.bottom-bar {
+    max-width: 1000px;
+    margin: 40px auto;
+    display: flex;
+    justify-content: flex-start;
+    padding: 0 20px;
+}
+
+.back-btn {
+    background-color: #82ADFE;
+    color: #f5f2e6;
+    padding: 10px 20px;
+    text-decoration: none;
+    border: 2px solid #000;
+    font-weight: bold;
+
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+/* BACK BUTTON HOVER */
+.back-btn:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0px black;
+}
+
+/* BACK BUTTON CLICK */
+.back-btn:active {
+    transform: translate(1px, 1px);
+    box-shadow: 2px 2px 0px black;
+}
+
+/* =====================
+   MODAL
+===================== */
+.modal.centered-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0,0,0,0.5);
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-content {
+    background-color: #f5f2e6;
+    padding: 25px;
+    border: 2px solid #000;
+    box-shadow: 6px 6px 0px #000;
+}
+
+/* =====================
+   SHARP EDGES (GLOBAL)
+===================== */
+.card,
+.level-card,
+.card-btn,
+.back-btn,
+.modal-content {
+    border-radius: 0;
+}
