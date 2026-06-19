@@ -1,0 +1,87 @@
+
+body {
+    background-color: #f5f2e6; /* cream */
+    font-family: Arial, sans-serif;
+}
+
+/* Title */
+.settings-title {
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+/* Card styled like home cards */
+.settings-card {
+    background-color: #82ADFE;
+    border: 2px solid #000;
+    box-shadow: 6px 6px 0px #000;
+    max-width: 400px;
+}
+
+/* Info text */
+.settings-info p {
+    margin: 10px 0;
+    font-size: 18px;
+    color: #000;
+}
+
+/* Base button override */
+.settings-btn {
+    border: 2px solid #000 !important;
+    box-shadow: 4px 4px 0px #000 !important;
+    font-weight: bold;
+    color: #000 !important;
+}
+
+.settings-btn:active {
+    box-shadow: 1px 1px 0px #000 !important;
+    transform: translate(3px, 3px);
+}
+
+/* Log Out */
+.warning-btn {
+    background-color: #ffd166 !important;
+}
+
+.warning-btn:hover {
+    background-color: #e6bc5c !important;
+    border-color: #000 !important;
+}
+
+/* Delete */
+.danger-btn {
+    background-color: #ff6b6b !important;
+}
+
+.danger-btn:hover {
+    background-color: #e05555 !important;
+    border-color: #000 !important;
+}
+
+/* Back to Home */
+.secondary-btn {
+    background-color: #cccccc !important;
+}
+
+.secondary-btn:hover {
+    background-color: #b3b3b3 !important;
+    border-color: #000 !important;
+}
+
+/* Remove rounded look */
+.btn {
+    border-radius: 0 !important;
+}
+
+/* Modal styling */
+.settings-modal {
+    background-color: #f5f2e6;
+    border: 2px solid #000;
+    box-shadow: 6px 6px 0px #000;
+    color: #000;
+}
+
+/* Modal buttons spacing */
+.modal-footer .btn {
+    margin-left: 5px;
+}
