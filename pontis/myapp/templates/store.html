@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Store{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/home.css' %}">
+<link rel="stylesheet" href="{% static 'css/store.css' %}">
+
+<div class="store-wrapper">
+
+    <div class="spacer" style="height: 30px;"></div>
+
+    <!-- TITLE -->
+    <div class="card hero-card store-title">
+        <h1>STORE</h1>
+    </div>
+
+    <div class="spacer" style="height: 30px;"></div>
+
+    <!-- USER RESOURCES -->
+    <div class="card resource-card">
+        <h3>Your Resources</h3>
+        <p>
+            <img src="{% static 'icons/lumber.png' %}" alt="Lumber" class="resource-icon">
+            Lumber: {{ profile.lumber }}
+        </p>
+    </div>
+
+    <div class="spacer" style="height: 40px;"></div>
+
+    <!-- STORE ITEMS -->
+    <div class="store-grid">
+
+        <!-- Blueprint Item -->
+        <div class="card store-item">
+            <img src="{% static 'icons/blueprint.png' %}" alt="Blueprint">
+            <h3>Blueprint</h3>
+            <p>Unlock a new language</p>
+            <p class="price">50 Lumber</p>
+
+            <button id="buyBlueprintBtn" class="buy-btn">
+                Buy
+            </button>
+        </div>
+
+    </div>
+
+    <div class="spacer" style="height: 40px;"></div>
+
+</div>
+
+<!-- BUY BLUEPRINT MODAL -->
+<div id="buyBlueprintModal" class="modal centered-modal">
+    <div class="modal-content">
+        <h3>Buy Blueprint</h3>
+        <p id="buyBlueprintText"></p>
+
+        <div id="buyBlueprintActions">
+            <button id="confirmBuyBlueprintBtn">Buy</button>
+            <button onclick="closeModal('buyBlueprintModal')">Cancel</button>
+        </div>
+
+        <div id="notEnoughBlueprintActions" style="display:none;">
+            <button onclick="closeModal('buyBlueprintModal')">Close</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const csrfToken = "{{ csrf_token }}";
+
+const blueprintPrice = 50;
+const userLumber = {{ profile.lumber }};
+
+// OPEN MODAL WHEN CLICKING BUY
+document.getElementById("buyBlueprintBtn")?.addEventListener("click", () => {
+    const modal = document.getElementById("buyBlueprintModal");
+    const text = document.getElementById("buyBlueprintText");
+
+    const buyActions = document.getElementById("buyBlueprintActions");
+    const notEnoughActions = document.getElementById("notEnoughBlueprintActions");
+
+    if (userLumber < blueprintPrice) {
+        text.textContent = `You need ${blueprintPrice} lumber, but only have ${userLumber}.`;
+        buyActions.style.display = "none";
+        notEnoughActions.style.display = "block";
+    } else {
+        text.textContent = `Buy 1 blueprint for ${blueprintPrice} lumber?`;
+        buyActions.style.display = "block";
+        notEnoughActions.style.display = "none";
+    }
+
+    modal.style.display = "flex";
+});
+
+// CONFIRM PURCHASE
+document.getElementById("confirmBuyBlueprintBtn")?.addEventListener("click", async () => {
+    const resp = await fetch("{% url 'buy_blueprint' %}", {
+        method: "POST",
+        headers: {
+            "X-CSRFToken": csrfToken,
+            "Content-Type": "application/json"
+        }
+    });
+
+    const data = await resp.json();
+
+    if (data.success) {
+        location.reload();
+    } else {
+        alert(data.error);
+    }
+});
+
+// CLOSE MODAL (reuse if not already defined globally)
+function closeModal(id) {
+    const modal = document.getElementById(id);
+    if (modal) modal.style.display = "none";
+}
+</script>
+
+{% endblock %}

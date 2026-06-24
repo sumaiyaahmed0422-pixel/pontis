@@ -1,0 +1,109 @@
+/* Reset basic inconsistencies */
+body {
+  margin: 0;
+  padding: 0;
+}
+
+/* Make all text consistent */
+body {
+  font-family: Arial, sans-serif;
+  color: #222;
+}
+
+/* Remove default link styling */
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: none;
+  color: inherit;
+}
+
+/* Navbar spacing */
+nav {
+  padding: 10px 20px;
+}
+
+/* Optional: container spacing tweak */
+.container {
+  margin-top: 20px;
+}
+
+/* -----------------------------
+   Top Navbar Styling
+   ----------------------------- */
+nav.top-navbar {
+  background-color: #f5f2e6 !important;
+  border-bottom: 1px solid #222; /* optional, remove if you want no line */
+  border-top: 1px solid #222;
+}
+
+/* Remove bold if any */
+nav.top-navbar span,
+nav.top-navbar a {
+  font-weight: normal;
+}
+
+/* -----------------------------
+   Bottom Navbar Styling
+   ----------------------------- */
+nav.bottom-navbar {
+  background-color: #82ADFE !important;
+  border-bottom: 1px solid #222; /* optional */
+  padding: 0; /* remove extra padding for flat look */
+}
+
+/* Bottom navbar list items */
+nav.bottom-navbar ul.navbar-nav {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: row;
+  list-style: none;
+}
+
+/* Each nav item takes equal space */
+nav.bottom-navbar li.nav-item {
+  width: 25%; /* equal width */
+  text-align: center;
+  margin: 0;
+}
+
+/* Links look flat with border */
+nav.bottom-navbar li.nav-item a {
+  display: block;
+  width: 100%;
+  padding: 12px 0;
+  border-left: 1px solid #222;
+  border-right: 1px solid #222;
+  margin: 0;
+  background-color: #82ADFE; /* same as navbar */
+  color: #000; /* optional: dark text */
+  box-sizing: border-box;
+}
+
+/* Remove left border from first and right border from last */
+nav.bottom-navbar li.nav-item:first-child a {
+  border-left: none;
+}
+
+nav.bottom-navbar li.nav-item:last-child a {
+  border-right: none;
+}
+
+/* Optional: hover effect for flat buttons */
+nav.bottom-navbar li.nav-item a:hover {
+  background-color: #82ADFE; /* same flat color */
+}
+
+/* -----------------------------
+   Navbar Font Sizes
+   ----------------------------- */
+nav.top-navbar a,
+nav.top-navbar span,
+nav.bottom-navbar li.nav-item a {
+    font-size: 22px;
+}
